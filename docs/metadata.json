@@ -1,0 +1,35 @@
+{
+    "generation_info": {
+        "timestamp": "2026-10-05T03:24:26.024429+00:00",
+        "main_model": "claude-sonnet-5-5",
+        "generator_version": "2.0.0",
+        "repo_path": "/home/austin/Programming/apc40sonar",
+        "commit_id": "381ffcf9377659b5cadddc2dc9307ca59e6658fe",
+        "language": null,
+        "layout": "hierarchical"
+    },
+    "statistics": {
+        "total_components": 437,
+        "leaf_nodes": 168,
+        "max_depth": 2
+    },
+    "files_generated": [
+        "overview.md",
+        "module_tree.json",
+        "first_module_tree.json",
+        "Application_Core_and_Orchestration.md",
+        "Application_Core_and_Orchestration/app_entrypoint.md",
+        "Application_Core_and_Orchestration/build_config.md",
+        "Companion_UI_Windows.md",
+        "Companion_UI_Windows/hud.md",
+        "Companion_UI_Windows/sequencer_editor.md",
+        "Control_Surface_and_DAW_Protocol_Adapters.md",
+        "Control_Surface_and_DAW_Protocol_Adapters/apc40_device.md",
+        "Control_Surface_and_DAW_Protocol_Adapters/c4_surface.md",
+        "Control_Surface_and_DAW_Protocol_Adapters/mackie_control_protocol.md",
+        "Platform_Foundation_(Config,_Logging,_MIDI_I_O).md",
+        "Platform_Foundation_(Config,_Logging,_MIDI_I_O)/configuration_and_logging.md",
+        "Platform_Foundation_(Config,_Logging,_MIDI_I_O)/midi_io.md",
+        "sequencer.md"
+    ]
+}
