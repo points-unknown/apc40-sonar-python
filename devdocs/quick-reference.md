@@ -260,7 +260,7 @@ use Loop <- selection or Punch <- selection.
 | **Shift + Bank Select Left / Right** | Move the 8-track window by **1 track** | Flashes on press | **Live** | - |
 | **Bank Select Up / Down** | Cakewalk arrow key Up / Down. Step Sequencer: page the lanes | Flashes on press | **Live** | - |
 | **Shift** | Modifier: hold, tap (one-shot) or double-tap (lock); see Shift combos | No LED on the APC40; shown in the HUD | **Live** | - |
-| **Tap Tempo** | - (LED flash only) | Flash | *Provisional* | Tap tempo keystroke (needs keystroke bridge) |
+| **Tap Tempo** | Tap in time to set the project tempo. Not wired up yet: pressing it does nothing | No LED on this button | *Provisional* | Tap tempo keystroke (needs keystroke bridge) |
 | **Nudge - / +** | Move the playhead back / forward **1 measure** per press (`NUDGE_STEP`); **hold** to keep moving (repeats every `NUDGE_REPEAT_MS` after 0.4 s) | - | **Live** | - |
 | **Shift + Nudge - / +** | **Selection start / end = playhead** | - | **Live** | - |
 | **Master** (Track Selection) | **Toggle the 8 strips between Tracks and Buses** (faders, strip buttons, knobs, meters and Track Selection then act on buses) | The APC40 lights it itself (Track Selection radio group); the HUD shows `Buses` | **Live** | - |

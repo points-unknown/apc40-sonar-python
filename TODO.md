@@ -207,7 +207,7 @@ follows the selected track/bus; Master toggles Tracks/Buses for bus FX.
 - [x] Bank Select arrows decided: Left/Right = bank, Shift + Left/Right = channel,
       Up/Down = Cakewalk arrow keys (done). In step-sequencer mode they will page steps
       (Left/Right) and lanes (Up/Down) instead
-- [ ] Tap Tempo (99): only flashes its LED; needs the keystroke bridge for real tap tempo
+- [ ] Tap Tempo (99): button has no LED and does nothing; needs the keystroke bridge for real tap tempo
 - [x] Cue Level knob (CC 47) -> MCU jog (CC 60) by `CUE_STEP`; Shift + Cue by
       `SHIFT_CUE_STEP` (done)
 - [x] Stop pressed twice quickly -> Cakewalk Home (go to start) (done)
@@ -222,7 +222,7 @@ follows the selected track/bus; Master toggles Tracks/Buses for bus FX.
 Most keyboard-only ideas turned out to be reachable over Mackie Control (undo/redo,
 markers, loop/punch from selection, selection start/end). What remains:
 
-- [ ] Tap tempo (99): needs a keystroke; only flashes its LED today
+- [ ] Tap tempo (99): needs a keystroke; button has no LED and does nothing today
 - [ ] If built: add `pydirectinput` or `pynput`, a dedicated conflict-free Cakewalk keymap
       (see [`docs/cakewalk-command-matrix.md`](docs/cakewalk-command-matrix.md)), and a
       `keys` module

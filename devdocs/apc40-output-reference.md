@@ -98,7 +98,7 @@ The track is selected by MIDI channel, so Track 3 Clip Launch row 1 is
 | 91 | 0x5B | Play |
 | 92 | 0x5C | Stop |
 | 93 | 0x5D | Record |
-| 94-101 | 0x5E-0x65 | Up, Down, Right, Left, Shift, Tap Tempo, Nudge +, Nudge - (**VERIFY** host LED support) |
+| 94-101 | 0x5E-0x65 | Up, Down, Right, Left, Shift, Tap Tempo, Nudge +, Nudge - (Tap Tempo has no LED; others **VERIFY** host LED support) |
 
 ## Stop All Clips Limitation
 

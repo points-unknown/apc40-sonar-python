@@ -172,7 +172,7 @@ note numbers below the Assign buttons follow Cakewalk's own *Cakewalk/SONAR Mode
 | Nudge - / + | Notes 101 / 100 | Jog CC 60 with M1/M2/M3 held (`NUDGE_STEP`); Shift = Select nav 86 + M1 + Rewind/Forward |
 | Cue Level | CC 47 (relative) | Jog CC 60 (`CUE_STEP` / `SHIFT_CUE_STEP`) |
 | Crossfader | CC 15 | Zoom 100 + Cursor Left/Right; far left = Zoom + M4 + Right (fit) |
-| Tap Tempo | Note 99 | Nothing (no MCU tap tempo) |
+| Tap Tempo | Note 99 | Nothing (no MCU tap tempo; button has no LED) |
 | Utility row 58-65 | Notes 58-65 on the bank channel `ch0`-`ch8` | Clip/Track = C4 Slot Up / Down (plug-in), M1 + Marker 84, Marker/Select nav 84/86 + Rewind/Forward, M2 + Loop 85, Loop 89, M2 + Punch 87, F2 55, F1 54; Shift + Detail View = M2 + Name/Value 52 |
 | Pan / Send A-C | Notes 87-90 | Assign Pan 42 / Send 41 (only when switching), then Edit 51 + M1 + Bank/Channel moves to send 1-3 |
 | Scene 1 / 2 / 3 | Notes 82-84 | Nothing (local mode switch) |

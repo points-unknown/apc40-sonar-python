@@ -48,7 +48,7 @@ released with Note On velocity 0, because Cakewalk drops real Note Offs.
 | Loop on/off | MCU | Loop 89 | Loop LED 89 |
 | Auto-punch on/off | MCU F-key | F2 55 (preset) | None |
 | Metronome during record | MCU F-key | F1 54 (preset) | None |
-| Tap tempo | - | Not on Mackie Control; keystroke candidate | - |
+| Tap tempo | - | Not on Mackie Control; needs a keystroke (button has no LED) | - |
 
 ## Markers, selection, loop and punch points
 
@@ -103,7 +103,7 @@ Control (above). What would still need a keystroke:
 
 | Command | Notes |
 |---|---|
-| Tap tempo | Tap Tempo button (99) only flashes its LED today |
+| Tap tempo | Tap Tempo button (99) has no LED and does nothing today; needs a keystroke |
 | Quantize, split, delete | Free buttons if wanted later |
 | MIDI overdub, record quantize | Their APC40 buttons are now Punch <- selection and Loop on/off |
 

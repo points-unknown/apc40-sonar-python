@@ -2,11 +2,11 @@
 
 > [!CAUTION]
 > **Vibecoded.** Code, scripts, reverse-engineering notes, plan and this README were written by an AI (Claude) in
-> conversation with the author, not by hand. Actual operation has been tested extensively, physically an Akai APC40 
-> (Gen 1). However, nobody has reviewed the code, audited it, conducted security reviews, or interviewed it for the
-> cover of Rolling Stone. It is what it is.
+> conversation with the facilitator (me), not by hand. Actual operation has been tested extensively, physically 
+> on an Akai APC40 (Gen 1). However, nobody has reviewed the code, audited it, conducted security reviews, or 
+> interviewed it for the cover of Rolling Stone. It is what it is.
 >
-> The author (the AI) or the facilitator (me) take no responsibility for it's actions, impacts to your hardware or
+> The author (the AI) and/or the facilitator (me) take no responsibility for it's actions, impacts to your hardware or
 > software, music projects, other files, computers, music quality, well-being, good taste, etc.
 >
 > **If these things matter to you, READ THE CODE FIRST. No warranty, no support, you own all the risk.**
@@ -22,10 +22,13 @@ Three modes on the Scene buttons: **1 Tracking** (record and edit: undo, markers
 punch), **2 Step Sequencer** (the grid is a drum pattern, with an editor window),
 **3 Mixing** (the utility row picks the plug-in and its parameters).
 
-**What every button does:** [`docs/quick-reference.md`](docs/quick-reference.md).
+**Interactive user manual:** open [`docs/manual.html`](docs/manual.html) in a browser — a
+clickable APC40 with buttons to switch Tracking / Step Sequencer / Mixing, and a toggle that
+relabels every button with what it actually does. Text reference:
+[`devdocs/quick-reference.md`](devdocs/quick-reference.md).
 
 
-> Details live in [`docs/GENERAL.md`](docs/GENERAL.md); this README stays big-picture.
+> Details live in [`devdocs/GENERAL.md`](devdocs/GENERAL.md); this README stays big-picture.
 > Remaining work and ideas are in [`TODO.md`](TODO.md).
 
 ## Quick start
@@ -33,7 +36,7 @@ punch), **2 Step Sequencer** (the grid is a drum pattern, with an editor window)
 Requirements: **Python 3.14** and **uv**; a physical `Akai APC40`; and two loopMIDI cables
 (`APC40-IN`, `APC40-OUT`). Optional: two more for the step sequencer (`APC40-SEQ`,
 `APC40-CLOCK`) and two for plug-in control (`C4-IN`, `C4-OUT`). **New here? Follow
-[`docs/setup-loopmidi-and-cakewalk.md`](docs/setup-loopmidi-and-cakewalk.md)** for the
+[`devdocs/setup-loopmidi-and-cakewalk.md`](devdocs/setup-loopmidi-and-cakewalk.md)** for the
 step-by-step loopMIDI and Cakewalk setup, including the one-time **Mackie Control preset**
 (meters, master fader, F1 metronome, F2 auto-punch, *Select highlights track*) that the
 APC40 needs in every project.
@@ -82,8 +85,8 @@ is already running:
 uv run python -m apc40sonar.hud
 ```
 
-What it shows and all `HUD_*` settings: [`docs/quick-reference.md`](docs/quick-reference.md#on-screen-hud)
-and [`docs/GENERAL.md`](docs/GENERAL.md#on-screen-hud).
+What it shows and all `HUD_*` settings: [`devdocs/quick-reference.md`](devdocs/quick-reference.md#on-screen-hud)
+and [`devdocs/GENERAL.md`](devdocs/GENERAL.md#on-screen-hud).
 
 ## Configuration
 
@@ -109,7 +112,7 @@ NUDGE_STEP=1 measure         # playhead per Nudge press
 ```
 
 The full key reference, behavior notes, and architecture are in
-[`docs/GENERAL.md`](docs/GENERAL.md).
+[`devdocs/GENERAL.md`](devdocs/GENERAL.md).
 
 ## Tests
 
@@ -130,10 +133,10 @@ uv run pytest
 | Meters dark, master fader or Track Selection do nothing | Apply the Mackie Control preset from the setup guide (step 4) |
 
 More symptoms and fixes: the setup guide's
-[troubleshooting](docs/setup-loopmidi-and-cakewalk.md#troubleshooting).
+[troubleshooting](devdocs/setup-loopmidi-and-cakewalk.md#troubleshooting).
 
 Use `uv run apc40sonar --monitor` to see both MIDI directions and locate the failing path.
-More detail in [`docs/GENERAL.md`](docs/GENERAL.md).
+More detail in [`devdocs/GENERAL.md`](devdocs/GENERAL.md).
 
 ## Development
 
@@ -144,13 +147,29 @@ More detail in [`docs/GENERAL.md`](docs/GENERAL.md).
 
 ## Reference
 
-- [`docs/quick-reference.md`](docs/quick-reference.md) - what every APC40 button does, per mode
-- [`docs/GENERAL.md`](docs/GENERAL.md) - architecture, configuration, behavior, internals
+- [`docs/manual.html`](docs/manual.html) - interactive user manual (open in a browser)
+- [`devdocs/quick-reference.md`](devdocs/quick-reference.md) - what every APC40 button does, per mode
+- [`devdocs/GENERAL.md`](devdocs/GENERAL.md) - architecture, configuration, behavior, internals
 - [`TODO.md`](TODO.md) - remaining work and enhancement ideas
-- [`docs/apc40-output-reference.md`](docs/apc40-output-reference.md) - APC40 LED/ring/color map
-- [`docs/mcu-mapping.md`](docs/mcu-mapping.md) - Mackie Control mapping
-- [`docs/cakewalk-command-matrix.md`](docs/cakewalk-command-matrix.md) - MCU vs keystroke bridging
-- [`docs/setup-loopmidi-and-cakewalk.md`](docs/setup-loopmidi-and-cakewalk.md) - step-by-step install, loopMIDI, and Cakewalk setup
+- [`devdocs/apc40-output-reference.md`](devdocs/apc40-output-reference.md) - APC40 LED/ring/color map
+- [`devdocs/mcu-mapping.md`](devdocs/mcu-mapping.md) - Mackie Control mapping
+- [`devdocs/cakewalk-command-matrix.md`](devdocs/cakewalk-command-matrix.md) - MCU vs keystroke bridging
+- [`devdocs/setup-loopmidi-and-cakewalk.md`](devdocs/setup-loopmidi-and-cakewalk.md) - step-by-step install, loopMIDI, and Cakewalk setup
 - [`plans/next-session-handoff.md`](plans/next-session-handoff.md) - current state and next steps (start here)
 - [`plans/`](plans/) - implementation plan, handoff, C4 surface plan, HUD concept
 - [`reference/`](reference/) - the retired MIDIMonster/Lua prototype (historical) and frozen baseline lightshow
+
+Hand-written docs live in `devdocs/`. The generated CodeWiki architecture pages live in
+`docs/wiki/`, next to the hand-authored `docs/manual.html` (so regenerating the wiki never
+touches the manual). Regenerate them with:
+
+```bat
+codewiki generate -o docs/wiki              REM full generation
+codewiki generate -o docs/wiki --update     REM incremental (changed modules only)
+codewiki generate -o docs/wiki --no-cache   REM force a full rebuild
+```
+
+CodeWiki 2.x is installed globally (`codewiki --version`); credentials are managed with
+`codewiki config`. `--update` compares against the commit stored in `docs/wiki/metadata.json`.
+Because the pages were just moved here from `docs/`, do one full `--no-cache` run first,
+then use `--update`.

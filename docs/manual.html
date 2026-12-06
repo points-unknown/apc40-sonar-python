@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>apc40sonar - Interactive APC40 Manual</title>
+<style>
+  :root {
+    --bg: #14161c; --panel: #1c1f27; --panel2: #232733; --ink: #e7e9ef; --dim: #9aa0ae;
+    --line: #333949; --accent: #4aa3ff; --amber: #f5b942; --green: #57d16b; --on: #6df08a;
+    --apc-body: #2b2d33; --apc-body2: #212329; --apc-plate: #34373f;
+    --apc-pad: #17181d; --apc-pad-edge: #0c0d10; --apc-knob: #4b4f59; --apc-label: #c9ccd4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 70% -10%, #1e2431 0%, var(--bg) 60%) fixed;
+    color: var(--ink); font: 14px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 20px 60px; }
+  header.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+  header.top h1 { font-size: 20px; margin: 0; letter-spacing: .3px; }
+  header.top { align-items: center; }
+  header.top .logo { width: 40px; height: 40px; flex: none; border-radius: 9px; box-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  header.top .sub { color: var(--dim); font-size: 13px; }
+  header.top .badge { font-size: 11px; color: var(--bg); background: var(--accent); border-radius: 999px; padding: 1px 8px; font-weight: 700; }
+  .lede { color: var(--dim); margin: 6px 0 0; }
+
+  .modes { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
+  .modebtn { flex: 1 1 200px; text-align: left; cursor: pointer; background: var(--panel); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; transition: .15s; font: inherit; }
+  .modebtn:hover { border-color: #4a5164; }
+  .modebtn .k { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .6px; }
+  .modebtn .n { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 650; margin-top: 2px; }
+  .modebtn .dot { width: 10px; height: 10px; border-radius: 50%; background: #343a48; }
+  .modebtn .d { color: var(--dim); font-size: 12px; margin-top: 3px; }
+  .modebtn[aria-pressed="true"] { border-color: var(--accent); background: #1b2740; }
+  .modebtn[aria-pressed="true"] .dot { background: var(--on); box-shadow: 0 0 8px var(--on); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 14px; }
+  .toolbar label { color: var(--dim); font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .toolbar input[type=checkbox] { accent-color: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--dim); font-size: 12px; }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  .stage { display: grid; grid-template-columns: minmax(0,1fr) 380px; gap: 20px; }
+  @media (max-width: 1060px) { .stage { grid-template-columns: 1fr; } }
+
+  .device { background: linear-gradient(180deg, #23262e, #191b21); border: 1px solid var(--line); border-radius: 14px; padding: 14px; position: relative; }
+  .device svg { width: 100%; height: auto; display: block; }
+  .device .hint { position: absolute; right: 22px; top: 16px; color: var(--dim); font-size: 11px; pointer-events: none; }
+
+  svg .ctl { cursor: pointer; outline: none; }
+  svg .ctl .hover { fill: none; stroke: transparent; stroke-width: 2.5; }
+  svg .ctl:hover .hover { stroke: var(--accent); }
+  svg .ctl:focus-visible .hover { stroke: var(--accent); }
+  svg .ctl.active .hover { stroke: var(--accent); stroke-width: 3; filter: drop-shadow(0 0 4px var(--accent)); }
+  svg text { pointer-events: none; user-select: none; }
+
+  .info { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; align-self: start; position: sticky; top: 14px; }
+  .info .where { color: var(--dim); font-size: 12px; letter-spacing: .4px; text-transform: uppercase; }
+  .info h2 { margin: 2px 0 8px; font-size: 19px; }
+  .info .what { margin: 0 0 12px; min-height: 48px; }
+  .info .modetag { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); margin-bottom: 10px; }
+  .info dl { margin: 0; }
+  .info dt { color: var(--dim); font-size: 11px; margin-top: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  .info dd { margin: 2px 0 0; }
+  .info .shiftv { color: var(--amber); }
+  .info .led { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--on); box-shadow: 0 0 7px var(--on); margin-right: 6px; vertical-align: middle; }
+  .placeholder { color: var(--dim); }
+  .placeholder kbd { background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 12px; }
+
+  .cheat { margin-top: 28px; }
+  .cheat h2 { font-size: 15px; color: var(--dim); text-transform: uppercase; letter-spacing: .7px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .cheat table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cheat th, .cheat td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #262b37; vertical-align: top; }
+  .cheat th { color: var(--dim); font-weight: 600; font-size: 12px; }
+  .cheat tbody tr:hover td { background: #1f232d; }
+  .cheat td.c { white-space: nowrap; font-weight: 600; width: 220px; }
+
+  footer { color: var(--dim); font-size: 12px; margin-top: 30px; }
+  footer code { background: var(--panel2); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <svg class="logo" viewBox="0 0 256 256" role="img" aria-label="apc40sonar logo">
+      <defs>
+        <linearGradient id="padLight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/>
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="256" height="256" rx="32" fill="#2c303c"/>
+      <rect x="2" y="2" width="252" height="252" rx="30" fill="#12141a"/>
+      <g id="logo-pads"></g>
+    </svg>
+    <h1>apc40sonar</h1>
+    <span class="sub">Interactive manual for the Akai APC40 &rarr; Cakewalk controller</span>
+    <span class="badge">User manual</span>
+  </header>
+  <p class="lede">Pick a mode, then click any part of the APC40 to read what it does in that mode. Shift combinations show in amber. The table below lists every control.</p>
+
+  <div class="modes" role="group" aria-label="Mode">
+    <button class="modebtn" data-mode="tracking" aria-pressed="true">
+      <div class="k">Scene 1 &middot; startup</div>
+      <div class="n"><span class="dot"></span>Tracking</div>
+      <div class="d">Record and edit: undo, markers, loop, punch.</div>
+    </button>
+    <button class="modebtn" data-mode="sequencer" aria-pressed="false">
+      <div class="k">Scene 2</div>
+      <div class="n"><span class="dot"></span>Step Sequencer</div>
+      <div class="d">The clip grid becomes a drum pattern.</div>
+    </button>
+    <button class="modebtn" data-mode="mixing" aria-pressed="false">
+      <div class="k">Scene 3</div>
+      <div class="n"><span class="dot"></span>Mixing</div>
+      <div class="d">Utility row picks the plug-in and its parameters.</div>
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <label><input type="checkbox" id="shiftToggle" checked> Show Shift combinations</label>
+    <label><input type="checkbox" id="fnToggle"> Show function labels on the APC40 image</label>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--green)"></i>Works now</span>
+      <span><i class="sw" style="background:var(--amber)"></i>Shift combo</span>
+      <span><i class="sw" style="background:#262b37"></i>Provisional / no LED</span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="device">
+      <span class="hint">Akai APC40 (Gen 1) - click a control</span>
+      <svg id="apc" viewBox="0 0 1000 620" role="img" aria-label="APC40 controller layout">
+        <rect x="0" y="0" width="1000" height="620" rx="18" fill="var(--apc-body)"/>
+        <rect x="10" y="10" width="980" height="600" rx="14" fill="var(--apc-body2)"/>
+        <g id="controls"></g>
+      </svg>
+    </div>
+
+    <aside class="info" id="info" aria-live="polite">
+      <div class="where" id="info-where">Control</div>
+      <h2 id="info-title">Pick a control</h2>
+      <span class="modetag" id="info-modetag">Tracking</span>
+      <p class="what placeholder" id="info-what">
+        Click any button, pad, knob, fader or crossfader on the APC40 image, or a row in the table.
+        Switch modes above to see how each control changes. <kbd>Shift</kbd> combos show in amber.
+      </p>
+      <dl id="info-detail"></dl>
+    </aside>
+  </div>
+
+  <section class="cheat">
+    <h2 id="cheat-title">All controls &mdash; Tracking mode</h2>
+    <table>
+      <thead><tr><th class="c">Control</th><th>What it does in this mode</th></tr></thead>
+      <tbody id="cheat-body"></tbody>
+    </table>
+  </section>
+
+  <footer>
+    Static page (no server needed). Source of truth: <code>devdocs/quick-reference.md</code> and <code>src/apc40sonar/engine.py</code>.
+  </footer>
+</div>
+
+<script>
+"use strict";
+const SVGNS = "http://www.w3.org/2000/svg";
+const MODE_NAME = { tracking: "Tracking", sequencer: "Step Sequencer", mixing: "Mixing" };
+
+/* On-control label text. Keyed by control id, then a "slot" when one control
+   has several printed labels (e.g. the 8 scene buttons, both Nudge keys).
+   Each slot gives the text printed on the APC40 and the short function text
+   shown when the "function labels" toggle is on. Controls with a single label
+   use the "-" slot; a per-mode variant is optional via mode arrays. */
+const LABELS = {
+  grid:      { "-": { print: "CLIP LAUNCH", fn: "CLIP LAUNCH" } },
+  clipstop:  { "-": { print: "CLIP STOP", fn: "CLEAR / RESET" } },
+  trackselect:{ "-": { print: "TRACK SELECTION", fn: "SELECT TRACK" } },
+  activator: { "-": { print: "ACTIVATOR", fn: "MUTE" } },
+  solo:      { "-": { print: "SOLO", fn: "SOLO" } },
+  recarm:    { "-": { print: "RECORD ARM", fn: "ARM" } },
+  master:    { "-": { print: "MASTER", fn: "TRACKS / BUSES" } },
+  masterfader:{ "-": { print: "MASTER", fn: "MASTER VOL" } },
+  cue:       { "-": { print: "CUE LEVEL", fn: "MOVE PLAYHEAD" } },
+  trackknobs:{ "-": { print: "TRACK CONTROL", fn: "PAN / SEND" } },
+  pan:       { "-": { print: "PAN", fn: "PAN" } },
+  senda:     { "-": { print: "SEND A", fn: "SEND 1" } },
+  sendb:     { "-": { print: "SEND B", fn: "SEND 2" } },
+  sendc:     { "-": { print: "SEND C", fn: "SEND 3" } },
+  bankUD:    { up: { print: "\u25B2", fn: "UP" }, down: { print: "\u25BC", fn: "DOWN" } },
+  bankLR:    { left: { print: "\u25C0", fn: "BACK" }, right: { print: "\u25B6", fn: "FWD" } },
+  taptempo:  { "-": { print: "TAP TEMPO", fn: "SET TEMPO" } },
+  nudge:     { minus: { print: "-", fn: "REV" }, plus: { print: "+", fn: "FWD" } },
+  deviceknobs:{ "-": { print: "DEVICE CONTROL", fn: "PLUG-IN PARA" } },
+  u_clip:    { "-": {
+      print: "CLIP / TRACK",
+      fn: ["NEXT FX", "NEXT FX", "NEXT FX"] } },
+  u_onoff:   { "-": {
+      print: "DEVICE ON/OFF",
+      fn: ["MARKER", "NOTHING", "FX ON/OFF"] } },
+  u_left:    { "-": {
+      print: "< ARROW",
+      fn: ["PREV MARK", "NOTHING", "PARAM -8"] } },
+  u_right:   { "-": {
+      print: "ARROW >",
+      fn: ["NEXT MARK", "NOTHING", "PARAM +8"] } },
+  u_detail:  { "-": { print: "DETAIL VIEW", fn: "LOOP=SEL" } },
+  u_quant:   { "-": { print: "REC QUANTIZE", fn: "LOOP ON/OFF" } },
+  u_overdub: { "-": { print: "MIDI OVERDUB", fn: "PUNCH=SEL" } },
+  u_metro:   { "-": { print: "METRONOME", fn: "AUTO-PUNCH" } },
+  play:      { "-": { print: "PLAY", fn: "PLAY" } },
+  stop:      { "-": { print: "STOP", fn: "STOP / START" } },
+  record:    { "-": { print: "REC", fn: "RECORD" } },
+  shift:     { "-": { print: "SHIFT", fn: "SHIFT 1X" } },
+  crossfader:{ "-": { print: "CROSSFADER", fn: "ZOOM" } },
+  scene1:    { "-": { print: "SCENE 1", fn: ["1 TRACKING", "NEXT PG", "NEXT PAGE"] } },
+  scene2:    { "-": { print: "SCENE 2", fn: ["2 SEQUENCER", "NEXT PG", "NEXT PAGE"] } },
+  scene3:    { "-": { print: "SCENE 3", fn: ["3 MIXING", "NEXT PG", "NEXT PAGE"] } },
+  scene45:   { s4: { print: "SCENE 4", fn: ["FREE", "NEXT PG", "NEXT PAGE"] }, s5: { print: "SCENE 5", fn: ["FREE", "NEXT PG", "NEXT PAGE"] } },
+  stopall:   { "-": { print: "STOP ALL CLIPS", fn: "UNDO / REDO" } },
+};
+const SLOT_KEYS = ["up", "down", "left", "right", "label", "minus", "plus", "s4", "s5", "-"];
+
+/* ---- data: one entry per control. modes{} overrides what/shift/led per mode. ---- */
+const controls = [
+  { id: "grid", label: "Grid pads (8x5)", group: "Clip grid",
+    modes: {
+      tracking: { what: "Meters. Each column is a level meter for its track: rows 5-3 green, row 2 yellow, row 1 red. Pressing a pad does nothing.", led: "Meter columns (rows 5-3 green, 2 yellow, 1 red)." },
+      sequencer: { what: "The grid is the drum pattern. Tap = cycle step: off -> green (normal, 100) -> amber (accent, 127) -> red (soft, 60) -> off. Hold a lit step 1 s = turn it off. Hold a pad + turn any Device Control knob = set its velocity (1-127).", led: "On pad = a step is on; colour shows its level." },
+      mixing: { what: "Meters, as in Tracking. Pressing a pad does nothing.", led: "Meter columns." } } },
+  { id: "clipstop", label: "Clip Stop (row)", group: "Clip grid",
+    modes: {
+      tracking: { what: "Short press = clear this track's clip light. Long press (1 s) = reset this track's Track Control knob to its default (re-centre pan, or reset that send's level).", led: "Meters mode: lit = this strip clipped (until you press it)." },
+      sequencer: { what: "Display only: shows the step playing now (dark while stopped or when the playing step is on another page). Pressing does nothing.", led: "Green on the current step." },
+      mixing: { what: "Short press = clear the clip light. Long press (1 s) = reset this track's Track Control knob. On Buses the strips are your buses; strip 1 is usually the Master bus.", led: "Meters mode: lit = this strip clipped." } } },
+  { id: "stopall", label: "Stop All Clips", group: "Scene column",
+    modes: {
+      tracking: { what: "Undo (every mode). No light; the HUD toasts Undo.", shift: "Shift = Redo." },
+      sequencer: { what: "Undo (every mode).", shift: "Shift = Redo." },
+      mixing: { what: "Undo (every mode).", shift: "Shift = Redo." } } },
+  { id: "scene1", label: "Scene 1", group: "Scene column", toggle: "tracking",
+    what: "Select Tracking mode (the startup mode).", led: "Lit while Tracking is active." },
+  { id: "scene2", label: "Scene 2", group: "Scene column", toggle: "sequencer",
+    what: "Select Step Sequencer mode. Needs the two sequencer cables; without them it stays in the current mode and the HUD says so.", led: "Lit while Step Sequencer is active." },
+  { id: "scene3", label: "Scene 3", group: "Scene column", toggle: "mixing",
+    what: "Select Mixing mode.", led: "Lit while Mixing is active." },
+  { id: "scene45", label: "Scene 4 / 5", group: "Scene column", what: "Free (unused).", led: "Off." },
+
+  { id: "faders", label: "Channel faders (x8)", group: "Track strips",
+    what: "Track (or bus) volume. Faders are not motorized, so Cakewalk never moves them." },
+  { id: "trackselect", label: "Track Selection (x8)", group: "Track strips",
+    what: "Select the track in Cakewalk and jump the Device Control knobs to its first plug-in, first 8 parameters. Needs 'Select highlights track' in the Mackie Control preset.", led: "Lit on the selected track, from Cakewalk." },
+  { id: "activator", label: "Activator (Mute, x8)", group: "Track strips",
+    what: "Mute on/off. The LED follows Cakewalk, so lit = muted (opposite of Ableton).", led: "From Cakewalk." },
+  { id: "solo", label: "Solo (x8)", group: "Track strips", what: "Solo on/off.", led: "From Cakewalk." },
+  { id: "recarm", label: "Record Arm (x8)", group: "Track strips",
+    what: "Arm on/off. Track 1 cannot arm (Cakewalk ignores it).", led: "From Cakewalk." },
+
+  { id: "pan", label: "Pan", group: "Knob modes",
+    what: "Set the Track Control knob mode to Pan (each track's pan). Only the active knob-mode button is lit.", led: "Lit when Pan is active." },
+  { id: "senda", label: "Send A", group: "Knob modes",
+    what: "Knob mode = level of each track's send 1. Pressing the lit button again re-selects it.", led: "Lit when active." },
+  { id: "sendb", label: "Send B", group: "Knob modes", what: "Knob mode = each track's send 2 level.", led: "Lit when active." },
+  { id: "sendc", label: "Send C", group: "Knob modes", what: "Knob mode = each track's send 3 level.", led: "Lit when active." },
+  { id: "trackknobs", label: "Track Control knobs (x8)", group: "Knob modes",
+    what: "These 8 knobs follow the knob-mode buttons (Pan / Send A / B / C). Pan shows a pan ring, sends show a fill ring. Only the first three sends are reachable; move a later send into the top three slots in Cakewalk.", led: "Rings show the current value from Cakewalk." },
+  { id: "deviceknobs", label: "Device Control knobs (x8)", group: "Knob modes",
+    modes: {
+      tracking: { what: "The selected track's (or bus's) plug-in, 8 parameters at a time. Needs the C4 surface. Pick the next plug-in with Clip/Track.", led: "Rings show parameter values; off = no parameter on that knob." },
+      sequencer: { what: "With no pad held: the selected track's plug-in, 8 parameters at a time. While a grid pad is held: set that step's velocity.", led: "Rings show parameter values, or the held step's velocity." },
+      mixing: { what: "The selected track's (or bus's) plug-in, 8 parameters at a time. The utility row (58-61) chooses the plug-in and pages the 8 parameters.", led: "Rings show parameter values; off = no parameter on this knob." } } },
+
+  { id: "u_clip", label: "Clip/Track (58)", group: "Utility row",
+    modes: {
+      tracking: { what: "Next plug-in on the selected track (starts it on its first parameters; wraps to the first after the last).", shift: "Shift = previous plug-in." },
+      sequencer: { what: "Does nothing in Step Sequencer mode." },
+      mixing: { what: "Next plug-in on the selected track, starting on its first parameters; after the last it goes back to the first.", shift: "Shift = previous plug-in." } } },
+  { id: "u_onoff", label: "Device On/Off (59)", group: "Utility row",
+    modes: {
+      tracking: { what: "Insert a marker at the playhead." },
+      sequencer: { what: "Does nothing in Step Sequencer mode." },
+      mixing: { what: "Press the plug-in's on/off switch (Enable / Bypass) from any parameter page. The HUD toasts the new state; plug-ins without a switch get a HUD message." } } },
+  { id: "u_left", label: "Left arrow (60)", group: "Utility row",
+    modes: {
+      tracking: { what: "Previous marker.", shift: "Shift = go to selection start." },
+      sequencer: { what: "Does nothing in Step Sequencer mode (step with the Bank Select arrows)." },
+      mixing: { what: "Previous 8 parameters of the plug-in; stops at its first (HUD: First parameters).", shift: "Shift = back by 1 parameter." } } },
+  { id: "u_right", label: "Right arrow (61)", group: "Utility row",
+    modes: {
+      tracking: { what: "Next marker.", shift: "Shift = go to selection end." },
+      sequencer: { what: "Does nothing in Step Sequencer mode." },
+      mixing: { what: "Next 8 parameters of the plug-in; stops at its last (HUD: No more parameters).", shift: "Shift = forward by 1 parameter." } } },
+  { id: "u_detail", label: "Detail View (62)", group: "Utility row",
+    what: "Loop <- selection: loop points = the current selection (same in every mode).",
+    shift: "Shift = toggle Cakewalk meters on/off (Detail View flashes).", led: "Flashes on the meters toggle." },
+  { id: "u_quant", label: "Rec Quantize (63)", group: "Utility row",
+    what: "Loop on/off (playback repeats between the loop points).", led: "Lit while loop is on, from Cakewalk." },
+  { id: "u_overdub", label: "MIDI Overdub (64)", group: "Utility row",
+    what: "Punch <- selection: punch points = the current selection.", led: "No LED." },
+  { id: "u_metro", label: "Metronome (65)", group: "Utility row",
+    what: "Auto-punch on/off (Mackie F2).", shift: "Shift = metronome during record on/off (Mackie F1).", led: "None (Cakewalk reports neither state)." },
+
+  { id: "play", label: "Play", group: "Transport", what: "Play.", led: "From Cakewalk." },
+  { id: "stop", label: "Stop", group: "Transport", what: "Stop. Press twice quickly (within 0.4 s) to also return to the start of the project.", led: "From Cakewalk." },
+  { id: "record", label: "Record", group: "Transport", what: "Record.", led: "From Cakewalk." },
+  { id: "shift", label: "Shift", group: "Transport",
+    what: "Modifier. Hold = the next press is shifted; tap = one-shot (next press shifted, expires after 3 s); double-tap = lock. There is no Shift LED; the HUD shows SHIFT / SHIFT 1x / SHIFT LOCK. Knobs follow a held or locked Shift only.", led: "No LED on the APC40; shown in the HUD." },
+  { id: "bankLR", label: "Bank Select Left / Right", group: "Transport",
+    modes: {
+      tracking: { what: "Move the 8-track window by 8 tracks (1-8 -> 9-16 ...).", shift: "Shift = move by 1 track.", led: "Flashes on press." },
+      sequencer: { what: "Previous / next page of steps (1-8, 9-16, ...). The Clip Stop row briefly shows the page number.", led: "LED n = page n for 0.6 s." },
+      mixing: { what: "Move the 8-track window by 8 tracks.", shift: "Shift = move by 1 track.", led: "Flashes on press." } } },
+  { id: "bankUD", label: "Bank Select Up / Down", group: "Transport",
+    modes: {
+      tracking: { what: "Cakewalk arrow key Up / Down.", led: "Flashes on press." },
+      sequencer: { what: "Previous / next page of lanes (lanes 1-5, 6-10).", led: "Clip Stop row blinks the page number." },
+      mixing: { what: "Cakewalk arrow key Up / Down.", led: "Flashes on press." } } },
+  { id: "nudge", label: "Nudge - / +", group: "Transport",
+    what: "Move the playhead back / forward 1 measure per press (NUDGE_STEP). Hold to keep moving (repeats after 0.4 s).",
+    shift: "Shift = selection start / end = the playhead.", led: "No LED." },
+  { id: "taptempo", label: "Tap Tempo", group: "Transport",
+    what: "Tap in time to set the project tempo. Not wired up in this build: pressing it does nothing, and the button has no LED. Making it work needs a keystroke bridge to send Cakewalk's tap-tempo shortcut.", led: "No LED on this button." },
+  { id: "master", label: "Master", group: "Transport",
+    what: "Toggle the 8 strips between Tracks and Buses (faders, strip buttons, knobs, meters and Track Selection then act on buses).", led: "Lit by the APC40 itself (radio group); HUD shows Tracks / Buses." },
+
+  { id: "masterfader", label: "Master fader", group: "Continuous",
+    what: "Master bus volume. Set Cakewalk's Mackie Master Fader to Bus + the Master bus (see the setup guide)." },
+  { id: "crossfader", label: "Crossfader", group: "Continuous",
+    what: "Horizontal zoom: right = zoom in, left = zoom out; fully left = fit project. Cakewalk's Track view needs keyboard focus." },
+  { id: "cue", label: "Cue Level", group: "Continuous",
+    what: "Move the playhead, clockwise = forward, 1 beat per detent (CUE_STEP).",
+    shift: "Shift = fine: 30 ticks (1/32 beat) per detent (SHIFT_CUE_STEP)." },
+];
+
+const byId = Object.fromEntries(controls.map(c => [c.id, c]));
+const state = { mode: "tracking", selected: null, shift: true, labelMode: "print" };
+const root = document.getElementById("controls");
+
+/* ---- logo: reproduce assets/make_icon.py (8x5 clip-launch pads) as scalable SVG ---- */
+(() => {
+  const host = document.getElementById("logo-pads");
+  if (!host) return;
+  const PADS = { off: "#282c36", green: "#2ebe60", amber: "#e8a822", red: "#d63c3c", blue: "#3a78dc" };
+  const PATTERN = [
+    ["green", "off", "amber", "off", "green", "off", "red", "off"],
+    ["off", "green", "off", "amber", "off", "green", "off", "red"],
+    ["green", "green", "amber", "off", "green", "blue", "blue", "off"],
+    ["green", "off", "amber", "green", "off", "green", "off", "red"],
+    ["off", "green", "off", "off", "amber", "off", "green", "off"],
+  ];
+  const cell = 25, padW = 17, left = 28, top = 65;
+  PATTERN.forEach((row, r) => row.forEach((key, c) => {
+    const x = left + c * cell, y = top + r * cell;
+    el("rect", { x, y, width: padW, height: padW, rx: 4, fill: PADS[key] }, host);
+    if (key !== "off") el("rect", { x, y, width: padW, height: padW, rx: 4, fill: "url(#padLight)" }, host);
+  }));
+})();
+
+/* ---- SVG helpers ---- */
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function outline(parent, x, y, w, h) { el("rect", { x, y, width: w, height: h, rx: 8, fill: "var(--apc-plate)" }, parent); }
+function txt(x, y, s, parent, size = 9, weight = 700, anchor = "middle", fill = "var(--apc-label)") {
+  const t = el("text", { x, y, "text-anchor": anchor, "font-family": "Segoe UI, Arial, sans-serif", "font-size": size, "font-weight": weight, fill }, parent);
+  t.textContent = s; return t;
+}
+/* A label that can flip between the printed APC40 text and the actual
+   function, per the labelMode toggle. Registers itself for refresh. */
+const labels = [];
+function lab(id, slot, x, y, opts = {}) {
+  const def = (LABELS[id] || {})[slot] || (LABELS[id] || {})["-"] || { print: "", fn: "" };
+  const t = txt(x, y, "", opts.parent || root, opts.size || 9, opts.weight || 700, opts.anchor || "middle", opts.fill || "var(--apc-label)");
+  const rec = { t, def, id, slot, baseFill: opts.fill || "var(--apc-label)" };
+  labels.push(rec);
+  setLabelText(rec);
+  return t;
+}
+function fnAt(def) {
+  if (Array.isArray(def.fn)) {
+    const idx = ["tracking", "sequencer", "mixing"].indexOf(state.mode);
+    return def.fn[idx] || def.fn[0];
+  }
+  return def.fn;
+}
+function setLabelText(rec) {
+  rec.t.textContent = state.labelMode === "fn" ? fnAt(rec.def) : rec.def.print;
+  if (state.labelMode === "fn") {
+    const darkBase = rec.baseFill && rec.baseFill.toLowerCase() === "#20222a";
+    rec.t.setAttribute("fill", darkBase ? "#0b3d63" : "#8fd0ff");
+  } else {
+    rec.t.setAttribute("fill", rec.baseFill);
+  }
+}
+function refreshLabels() { labels.forEach(setLabelText); }
+function ctl(id, parent) {
+  const g = el("g", { class: "ctl", "data-id": id, tabindex: 0, role: "button" }, parent);
+  g.addEventListener("click", ev => { ev.stopPropagation(); select(id); });
+  g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(id); } });
+  g.addEventListener("mouseenter", () => showInfo(id));
+  g.addEventListener("focus", () => showInfo(id));
+  return g;
+}
+function hit(g, x, y, w, h, rx = 4) { el("rect", { class: "hover", x: x - 1, y: y - 1, width: w + 2, height: h + 2, rx }, g); }
+function pad(g, x, y, w, h, fill, rx = 4) {
+  hit(g, x, y, w, h, rx);
+  el("rect", { x, y, width: w, height: h, rx, fill: fill || "var(--apc-pad)", stroke: "var(--apc-pad-edge)", "stroke-width": 1 }, g);
+}
+function knob(g, cx, cy, r, ringColor) {
+  hit(g, cx - r - 6, cy - r - 6, 2 * r + 12, 2 * r + 12, 99);
+  el("circle", { cx, cy, r: r + 6, fill: "none", stroke: ringColor || "#5a606d", "stroke-width": 3, "stroke-dasharray": "2 5" }, g);
+  el("circle", { cx, cy, r, fill: "var(--apc-knob)", stroke: "#05060a", "stroke-width": 2 }, g);
+  el("line", { x1: cx, y1: cy, x2: cx, y2: cy - r + 4, stroke: "#c9ccd4", "stroke-width": 2.4, "stroke-linecap": "round" }, g);
+}
+
+/* ============================================================
+   Board layout (1000 x 620), modelled on the Akai APC40 Gen 1:
+   LEFT  - 8x5 clip grid, scene-launch column + STOP ALL CLIPS,
+           clip-stop row, track selection + master, activator /
+           solo / record rows, 8 faders + master.
+   RIGHT - track-control knobs over pan/send, bank select + tap
+           tempo/nudge, device-control knobs over the two utility
+           rows, transport, cue level and crossfader.
+   ============================================================ */
+
+/* --- Clip grid (8 x 5), decorative lit pads like the hardware --- */
+const GX = 60, GY = 70, CW = 48, CH = 38, GRID_W = CW * 8, GRID_H = CH * 5;
+const ORANGE = "#d9773a", GREEN = "#69cf5a", RED = "#e0407a", OFF = "#24262c";
+const GRID_PATTERN = [
+  ["o", "o", "g", "o", "o", "o", "o", "g"],
+  ["o", "g", "o", "o", "o", "g", "o", "o"],
+  ["g", "o", "o", "o", "o", "o", "o", "o"],
+  ["o", "o", "o", "r", "o", "o", "g", "o"],
+  ["o", "o", "o", "o", "o", "o", "o", "g"],
+];
+const GRID_COLOR = { o: ORANGE, g: GREEN, r: RED };
+(() => {
+  lab("grid", "-", GX, GY - 14, { anchor: "start", size: 10 });
+  const g = ctl("grid", root);
+  GRID_PATTERN.forEach((row, r) => row.forEach((key, c) => {
+    const x = GX + c * CW, y = GY + r * CH;
+    hit(g, x + 2, y + 2, CW - 6, CH - 6, 4);
+    el("rect", { x: x + 2, y: y + 2, width: CW - 6, height: CH - 6, rx: 5, fill: OFF, stroke: "#0c0d10" }, g);
+    el("rect", { x: x + 6, y: y + 6, width: CW - 14, height: CH - 14, rx: 4, fill: GRID_COLOR[key], opacity: "0.92" }, g);
+    el("rect", { x: x + 6, y: y + 6, width: CW - 14, height: (CH - 14) / 2, rx: 4, fill: "#ffffff", opacity: "0.10" }, g);
+  }));
+})();
+
+/* --- Scene launch column + STOP ALL CLIPS (right of the grid) --- */
+(() => {
+  const SX = GX + GRID_W + 14, SW = 62, SH = 34, SG = 6;
+  txt(SX + SW / 2, GY - 14, "SCENE", root, 8);
+  const sceneAt = i => GY + (i - 1) * (SH + SG);
+  const draw = (g, i, mode, slot, size) => {
+    const y = sceneAt(i);
+    pad(g, SX, y, SW, SH, "#3a3f4a", 4);
+    el("rect", { x: SX + 4, y: y + 4, width: SW - 8, height: SH - 8, rx: 3, fill: "#cfd4e2", opacity: "0.85" }, g);
+    lab(g.dataset.id, slot, SX + SW / 2, y + SH / 2 + 3, { parent: g, size: size || 7.5, fill: "#20222a" });
+    if (mode) el("circle", { class: "modeled", "data-mode": mode, cx: SX + SW - 10, cy: y + SH / 2, r: 3.5, fill: "#343a48" }, g);
+  };
+  ["tracking", "sequencer", "mixing"].forEach((mode, k) => {
+    const g = ctl(["scene1", "scene2", "scene3"][k], root);
+    g.addEventListener("click", ev => { ev.stopPropagation(); setMode(mode); });
+    draw(g, k + 1, mode, "-", 7.5);
+  });
+  const g45 = ctl("scene45", root);
+  draw(g45, 4, null, "s4", 7.5);
+  draw(g45, 5, null, "s5", 7.5);
+
+  const gapY = sceneAt(5) + SH + SG;
+  const g = ctl("stopall", root);
+  pad(g, SX, gapY, SW, 32, "#201722", 4);
+  el("rect", { x: SX + 4, y: gapY + 4, width: SW - 8, height: 24, rx: 3, fill: "#3a3346", opacity: "0.6" }, g);
+  lab("stopall", "-", SX + SW / 2, gapY + 21, { parent: g, size: 6.5 });
+})();
+
+/* --- Clip Stop row (under the grid) --- */
+(() => {
+  const y = GY + GRID_H + 12;
+  lab("clipstop", "-", GX - 4, y + 18, { anchor: "end", size: 7 });
+  const g = ctl("clipstop", root);
+  for (let c = 0; c < 8; c++) {
+    const x = GX + c * CW;
+    pad(g, x + 2, y, CW - 6, 26, "#2b2f3a", 3);
+    el("rect", { x: x + 5, y: y + 3, width: CW - 12, height: 20, rx: 2, fill: "#8f9bd6", opacity: "0.85" }, g);
+  }
+})();
+
+/* --- Track Selection row (8 + MASTER) --- */
+const TSY = GY + GRID_H + 46;
+(() => {
+  lab("trackselect", "-", GX - 4, TSY + 16, { anchor: "end", size: 7 });
+  const g = ctl("trackselect", root);
+  for (let c = 0; c < 8; c++) {
+    const x = GX + c * CW;
+    pad(g, x + 2, TSY, CW - 6, 24, "#2b2f3a", 3);
+    el("rect", { x: x + 5, y: TSY + 3, width: CW - 12, height: 18, rx: 2, fill: "#d8dbe6", opacity: "0.9" }, g);
+    txt(x + CW / 2, TSY + 16, String(c + 1), g, 7, 700, "middle", "#20222a");
+  }
+})();
+(() => {
+  const x = GX + GRID_W + 14, g = ctl("master", root);
+  pad(g, x, TSY, 62, 24, "#2b2f3a", 3);
+  el("rect", { x: x + 4, y: TSY + 3, width: 54, height: 18, rx: 2, fill: "#d8dbe6", opacity: "0.9" }, g);
+  lab("master", "-", x + 31, TSY + 16, { parent: g, size: 6.5, fill: "#20222a" });
+})();
+
+/* --- Activator / Solo / Record rows --- */
+[["activator", "#5bd06a"], ["solo", "#4a86e0"], ["recarm", "#d64a6a"]].forEach(([id, col], r) => {
+  const y = TSY + 32 + r * 28;
+  lab(id, "-", GX - 4, y + 15, { anchor: "end", size: 7 });
+  const g = ctl(id, root);
+  for (let c = 0; c < 8; c++) {
+    const x = GX + c * CW;
+    pad(g, x + 2, y, CW - 6, 22, "#2b2f3a", 3);
+    el("rect", { x: x + 5, y: y + 3, width: CW - 12, height: 16, rx: 2, fill: col, opacity: "0.85" }, g);
+  }
+});
+
+/* --- Channel faders + master fader --- */
+const FADER_TOP = TSY + 32 + 3 * 28 + 12;
+const FADER_H = 96;
+(() => {
+  const g = ctl("faders", root);
+  for (let c = 0; c < 8; c++) {
+    const cx = GX + c * CW + CW / 2;
+    hit(g, cx - 14, FADER_TOP, 28, FADER_H, 6);
+    el("rect", { x: cx - 4, y: FADER_TOP, width: 8, height: FADER_H, rx: 4, fill: "#0c0d10" }, g);
+    el("rect", { x: cx - 12, y: FADER_TOP + FADER_H * 0.42, width: 24, height: 16, rx: 2, fill: "#cdd1da", stroke: "#05060a" }, g);
+  }
+})();
+(() => {
+  const cx = GX + GRID_W + 45;
+  const g = ctl("masterfader", root);
+  hit(g, cx - 14, FADER_TOP, 28, FADER_H, 6);
+  el("rect", { x: cx - 4, y: FADER_TOP, width: 8, height: FADER_H, rx: 4, fill: "#0c0d10" }, g);
+  el("rect", { x: cx - 12, y: FADER_TOP + FADER_H * 0.5, width: 24, height: 16, rx: 2, fill: "#cdd1da", stroke: "#05060a" }, g);
+  lab("masterfader", "-", cx, FADER_TOP - 6, { size: 7 });
+})();
+
+/* --- Cue Level knob (between the fader bank and the right section) --- */
+(() => {
+  const g = ctl("cue", root);
+  knob(g, 548, FADER_TOP + 30, 20, "#cfd4e2");
+  lab("cue", "-", 548, FADER_TOP + 64, { size: 7 });
+})();
+
+/* --- Right: TRACK CONTROL (2 x 4 knobs) + Pan / Send A/B/C --- */
+const RX = 600, RCOL = 90, KNR = 16;
+const rknob = (i) => ({ cx: RX + (i % 4) * RCOL + 34, cy: 0 });
+(() => {
+  lab("trackknobs", "-", RX + 1.5 * RCOL + 34, 56, { size: 9, weight: 700 });
+  const g = ctl("trackknobs", root);
+  for (let i = 0; i < 8; i++) {
+    const cx = RX + (i % 4) * RCOL + 34, cy = i < 4 ? 92 : 150;
+    knob(g, cx, cy, KNR, "#7bd45a");
+  }
+})();
+(() => {
+  const defs = [["pan"], ["senda"], ["sendb"], ["sendc"]];
+  defs.forEach(([id], i) => {
+    const cx = RX + i * RCOL + 34, x = cx - 42;
+    const g = ctl(id, root);
+    g.addEventListener("click", ev => { ev.stopPropagation(); setKnobMode(id); });
+    pad(g, x, 182, 84, 24, "#2b2f3a", 3);
+    lab(id, "-", cx, 198, { parent: g, size: 8.5 });
+    el("circle", { class: "kmode", "data-kmode": id, cx: x + 10, cy: 194, r: 3.5, fill: "#343a48" }, g);
+  });
+})();
+
+/* --- Bank Select (up/down + left/right) + Tap Tempo + Nudge --- */
+const BANK_Y = 224;
+(() => {
+  txt(RX + 34, BANK_Y - 6, "BANK SELECT", root, 7.5);
+  const gud = ctl("bankUD", root);
+  pad(gud, RX, BANK_Y, 32, 28, "#2b2f3a", 3);
+  pad(gud, RX + 36, BANK_Y, 32, 28, "#2b2f3a", 3);
+  lab("bankUD", "up", RX + 16, BANK_Y + 19, { parent: gud, size: 9 });
+  lab("bankUD", "down", RX + 52, BANK_Y + 19, { parent: gud, size: 9 });
+  const glr = ctl("bankLR", root);
+  pad(glr, RX + 76, BANK_Y, 32, 28, "#2b2f3a", 3);
+  pad(glr, RX + 112, BANK_Y, 32, 28, "#2b2f3a", 3);
+  lab("bankLR", "left", RX + 92, BANK_Y + 19, { parent: glr, size: 9 });
+  lab("bankLR", "right", RX + 128, BANK_Y + 19, { parent: glr, size: 9 });
+})();
+(() => {
+  const x = RX + 152, g = ctl("taptempo", root);
+  pad(g, x, BANK_Y, 126, 28, "#2b2f3a", 3);
+  lab("taptempo", "-", x + 63, BANK_Y + 19, { parent: g, size: 8 });
+})();
+(() => {
+  const x = RX + 286;
+  txt(x + 46, BANK_Y - 6, "NUDGE", root, 7.5);
+  const g = ctl("nudge", root);
+  pad(g, x, BANK_Y, 40, 28, "#2b2f3a", 3);
+  pad(g, x + 52, BANK_Y, 40, 28, "#2b2f3a", 3);
+  lab("nudge", "minus", x + 20, BANK_Y + 19, { parent: g, size: 11 });
+  lab("nudge", "plus", x + 72, BANK_Y + 19, { parent: g, size: 11 });
+})();
+
+/* --- Right: DEVICE CONTROL (2 x 4 knobs) + transport --- */
+(() => {
+  lab("deviceknobs", "-", RX + 1.5 * RCOL + 34, 292, { size: 9, weight: 700 });
+  const g = ctl("deviceknobs", root);
+  for (let i = 0; i < 8; i++) {
+    const cx = RX + (i % 4) * RCOL + 34, cy = i < 4 ? 326 : 384;
+    knob(g, cx, cy, KNR, "#7bd45a");
+  }
+})();
+
+/* --- Right: utility row (2 x 4) --- */
+(() => {
+  const uy = 420;
+  const defs = [
+    ["u_clip"], ["u_onoff"], ["u_left"], ["u_right"],
+    ["u_detail"], ["u_quant"], ["u_overdub"], ["u_metro"],
+  ];
+  defs.forEach(([id], i) => {
+    const col = i % 4, row = Math.floor(i / 4);
+    const cx = RX + col * RCOL + 34, x = cx - 42, y = uy + row * 30;
+    const g = ctl(id, root);
+    pad(g, x, y, 84, 26, "#2b2f3a", 3);
+    lab(id, "-", cx, y + 16, { parent: g, size: 6.5 });
+  });
+})();
+
+/* --- Right: transport (Play / Stop / Rec), Shift, crossfader --- */
+(() => {
+  const ty = 490;
+  [["play"], ["stop"], ["record"]].forEach(([id], i) => {
+    const x = RX + i * 92, g = ctl(id, root);
+    pad(g, x, ty, 84, 30, "#2b2f3a", 3);
+    el("rect", { x: x + 4, y: ty + 4, width: 76, height: 22, rx: 2, fill: "#d8dbe6", opacity: "0.9" }, g);
+    lab(id, "-", x + 42, ty + 20, { parent: g, size: 8.5, fill: "#20222a" });
+  });
+  const g = ctl("shift", root);
+  pad(g, RX, ty + 38, 84, 26, "#2b2f3a", 3);
+  lab("shift", "-", RX + 42, ty + 54, { parent: g, size: 8.5 });
+})();
+(() => {
+  const g = ctl("crossfader", root);
+  const y = 566, x = RX + 120;
+  hit(g, x, y, 260, 24, 6);
+  el("rect", { x, y: y + 8, width: 260, height: 8, rx: 4, fill: "#0c0d10" }, g);
+  el("rect", { x: x + 112, y: y - 2, width: 26, height: 28, rx: 2, fill: "#cdd1da", stroke: "#05060a" }, g);
+  lab("crossfader", "-", x + 130, y - 6, { size: 7 });
+})();
+
+/* ---- info panel ---- */
+function entry(c, mode) {
+  if (c.modes && c.modes[mode]) return c.modes[mode];
+  return { what: c.what, shift: c.shift, led: c.led };
+}
+function showInfo(id) {
+  const c = byId[id]; if (!c) return;
+  const e = entry(c, state.mode);
+  document.getElementById("info-where").textContent = c.group;
+  document.getElementById("info-title").textContent = c.label;
+  document.getElementById("info-modetag").textContent = MODE_NAME[state.mode];
+  const what = document.getElementById("info-what");
+  what.classList.remove("placeholder");
+  what.textContent = e.what || "No action.";
+  const dl = document.getElementById("info-detail");
+  dl.innerHTML = "";
+  if (state.shift && e.shift) {
+    const dt = document.createElement("dt"); dt.textContent = "Shift combination";
+    const dd = document.createElement("dd"); dd.className = "shiftv"; dd.textContent = e.shift;
+    dl.append(dt, dd);
+  }
+  if (e.led) {
+    const dt = document.createElement("dt"); dt.textContent = "LED / display";
+    const dd = document.createElement("dd");
+    const dot = document.createElement("span"); dot.className = "led";
+    dd.append(dot, document.createTextNode(e.led));
+    dl.append(dt, dd);
+  }
+}
+function select(id) {
+  state.selected = id;
+  document.querySelectorAll("svg .ctl").forEach(g => g.classList.toggle("active", g.dataset.id === id));
+  showInfo(id);
+  if (matchMedia("(max-width: 1060px)").matches) document.getElementById("info").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* ---- mode / knob mode / cheat sheet ---- */
+function setMode(m) {
+  state.mode = m;
+  document.querySelectorAll(".modebtn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  document.querySelectorAll("svg .modeled").forEach(c => {
+    const on = c.dataset.mode === m;
+    c.setAttribute("fill", on ? "var(--on)" : "#343a48");
+    c.style.filter = on ? "drop-shadow(0 0 5px var(--on))" : "none";
+  });
+  document.getElementById("cheat-title").textContent = "All controls \u2014 " + MODE_NAME[m] + " mode";
+  if (!state.selected) document.getElementById("info-modetag").textContent = MODE_NAME[m];
+  refreshLabels();
+  renderCheat();
+  if (state.selected) showInfo(state.selected);
+}
+function setKnobMode(id) {
+  document.querySelectorAll("svg .kmode").forEach(c => {
+    const on = c.dataset.kmode === id;
+    c.setAttribute("fill", on ? "var(--on)" : "#343a48");
+    c.style.filter = on ? "drop-shadow(0 0 5px var(--on))" : "none";
+  });
+  if (["pan", "senda", "sendb", "sendc", "trackknobs"].includes(state.selected)) showInfo(state.selected);
+}
+function renderCheat() {
+  const body = document.getElementById("cheat-body");
+  body.innerHTML = "";
+  for (const c of controls) {
+    const e = entry(c, state.mode);
+    let action = e.what || "";
+    if (state.shift && e.shift) action += "  \u2014 Shift: " + e.shift;
+    const tr = document.createElement("tr");
+    const td1 = document.createElement("td"); td1.className = "c"; td1.textContent = c.label;
+    const td2 = document.createElement("td"); td2.textContent = action;
+    tr.append(td1, td2);
+    tr.style.cursor = "pointer";
+    tr.addEventListener("click", () => select(c.id));
+    body.appendChild(tr);
+  }
+}
+
+document.querySelectorAll(".modebtn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+document.getElementById("shiftToggle").addEventListener("change", ev => {
+  state.shift = ev.target.checked; renderCheat(); if (state.selected) showInfo(state.selected);
+});
+document.getElementById("fnToggle").addEventListener("change", ev => {
+  state.labelMode = ev.target.checked ? "fn" : "print"; refreshLabels();
+});
+
+setMode("tracking");
+setKnobMode("pan");
+</script>
+</body>
+</html>

@@ -128,7 +128,7 @@ Suggested order; confirm with the user before starting a big one.
      keep `(track, slot) -> window`).
    - Device knobs in Tracking might get another job later; `engine.DEVICE_KNOB_TARGET`
      is the switch for that.
-   - Tap Tempo (99) still only flashes: needs the keystroke bridge (`TODO.md`).
+   - Tap Tempo (99) does nothing (the button has no LED): needs the keystroke bridge (`TODO.md`).
    - Free Shift combos: Shift + Device On/Off (Tracking), Shift + Rec Quantize,
      Shift + MIDI Overdub, Shift + strip buttons.
 

@@ -85,6 +85,34 @@ def test_stop_ends_sounding_notes_and_hides_the_playhead():
     assert len(sent) == 2  # no clocks play while stopped
 
 
+def test_channel_messages_on_the_clock_port_are_ignored():
+    # Surface traffic (CC, pitch bend) misrouted onto the clock cable must not
+    # reach the sequencer: only clock / Song Position are accepted.
+    seq, sent = make()
+    seq.cycle(0, 0)
+    seq.on_clock([sq.START])
+    clocks(seq, 1)
+
+    seq.on_clock([0xE0, 0, 64])  # pitch bend: Cakewalk's stop "recenter"
+    seq.on_clock([0xB0, 1, 0])   # CC1
+    seq.on_clock([0xB0, 121, 0])  # all controllers off
+
+    assert sent == [(0x99, 36, 100)]  # the realtime clock still played the note
+    assert seq.playing_step == 0
+
+
+def test_clock_status_filter():
+    assert sq._is_clock_status(sq.CLOCK)
+    assert sq._is_clock_status(sq.START)
+    assert sq._is_clock_status(sq.STOP)
+    assert sq._is_clock_status(sq.CONTINUE)
+    assert sq._is_clock_status(sq.SONG_POSITION)
+    assert not sq._is_clock_status(0xE0)  # pitch bend
+    assert not sq._is_clock_status(0xB0)  # control change
+    assert not sq._is_clock_status(0x90)  # note on
+    assert not sq._is_clock_status(0xF0)  # sysex start
+
+
 def test_song_position_then_continue_plays_from_there():
     seq, sent = make()
     seq.cycle(0, 5)

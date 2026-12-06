@@ -231,10 +231,22 @@ def _open_sequencer(cfg: config_module.Config, log: logging.Logger, monitor: boo
         return seq, seq_out, None
     log.info("opened clock input %r", cfg.clock_in_port)
 
+    clock_warned = False
+
     def on_clock(event, _data=None) -> None:
         message, _delta = event
         if monitor and message and message[0] != sq.CLOCK:
             print(f"clk: {message}")
+        if message and not sq._is_clock_status(message[0]):
+            nonlocal clock_warned
+            if not clock_warned:
+                clock_warned = True
+                log.warning(
+                    "non-clock MIDI on clock port %r (e.g. %r): something other than clock "
+                    "is routed there; check Cakewalk's MIDI Devices and surface routing",
+                    cfg.clock_in_port,
+                    list(message),
+                )
         try:
             seq.on_clock(message)
         except Exception:  # noqa: BLE001 - never kill rtmidi's thread

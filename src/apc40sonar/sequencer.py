@@ -31,6 +31,17 @@ SONG_POSITION = 0xF2
 
 CLOCKS_PER_SIXTEENTH = 6
 
+# Real-time clock statuses (0xF8+) and Song Position (0xF2) are the only
+# messages the clock input should carry. Channel messages (0x80-0xEF) are
+# surface/voice traffic and are dropped by on_clock.
+_CLOCK_STATUSES = frozenset({CLOCK, START, CONTINUE, STOP, SONG_POSITION})
+
+
+def _is_clock_status(status: int) -> bool:
+    """True for a real-time clock status or Song Position Pointer."""
+
+    return (status & 0xF0) == 0xF0 and status in _CLOCK_STATUSES
+
 MAX_STEPS = 64
 MAX_LANES = 32
 
@@ -384,6 +395,13 @@ class Sequencer:
         if not message:
             return
         status = message[0]
+        if not _is_clock_status(status):
+            # The clock cable must carry only clock/Song Position. Channel
+            # messages (notes, CC, pitch bend) here mean something else is
+            # routed onto it (Cakewalk's MIDI Devices or surface output). They
+            # are not timing and are dropped so they can never touch the
+            # sequencer; the caller warns once so the routing gets fixed.
+            return
         with self._lock:
             if status == CLOCK:
                 if self.running:

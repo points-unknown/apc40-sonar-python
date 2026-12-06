@@ -273,6 +273,14 @@ number). The clock input is opened with timing messages enabled and a python-rtm
 moment its clock arrives; the 20 ms run loop would add up to a frame of jitter. Pattern
 edits come from the run loop, so the sequencer guards its state with a lock.
 
+The clock port must carry **only** clock and Song Position. `Sequencer.on_clock` drops any
+channel message (notes, CC, pitch bend, ...) that arrives there; if one does, the app logs a
+one-time warning naming the port. This catches a misconfiguration where loopMIDI or the
+surface output is routed onto `APC40-CLOCK` (Cakewalk then streams channel echoes — e.g.
+a pitch-bend "recenter" burst on every Stop — onto the clock cable). The cause is
+Cakewalk's routing, not the app: check *Preferences > MIDI > Devices* (no extra enabled
+inputs) and the Mackie Control surface ports.
+
 **Clock semantics (MIDI 1.0).** Start sets the position to 0 and the *next* clock is the
 downbeat. Song Position Pointer counts sixteenths (6 clocks); the next clock after it plays
 there. Step = (position / 6) mod `SEQ_STEPS`, so the pattern stays locked to Cakewalk's bar
