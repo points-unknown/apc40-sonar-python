@@ -83,9 +83,10 @@ Start apc40sonar first (see [daily startup](#daily-startup)) so the APC40 port i
 in use, then open Cakewalk.
 
 1. **`Edit > Preferences > MIDI > Devices`**
-   - Inputs: check **`APC40-IN`**. Leave **`Akai APC40`** unchecked.
-   - Outputs: check **`APC40-OUT`**. Leave **`Akai APC40`** unchecked.
-   - Click **Apply**.
+   - Inputs: check **`APC40-IN`**. Leave **`APC40-OUT`** and **`Akai APC40`** unchecked.
+   - Outputs: check **`APC40-OUT`**. Leave **`APC40-IN`** and **`Akai APC40`** unchecked.
+   - Click **Apply**. The full list, with the optional cables, is in
+     [Which MIDI devices to tick](#which-midi-devices-to-tick).
 2. **`Edit > Preferences > MIDI > Control Surfaces`**. Click the **Add** (+) button:
    - Controller/Surface: **Mackie Control**
    - Input Port: **`APC40-IN`**
@@ -96,6 +97,28 @@ in use, then open Cakewalk.
    - *Refresh Frequency*: **50-75 ms**
    - Leave **ACT** off for this surface.
 4. Click **Apply** and close Preferences.
+
+#### Which MIDI devices to tick
+
+Each cable goes **one way**, so it is ticked on **one side only**:
+
+| Device | Inputs | Outputs | Needed for |
+|---|---|---|---|
+| `APC40-IN` | **Tick** | - | Everything |
+| `APC40-OUT` | - | **Tick** | Everything |
+| `C4-IN` | **Tick** | - | Plug-in knobs (step 7) |
+| `C4-OUT` | - | **Tick** | Plug-in knobs (step 7) |
+| `APC40-SEQ` | **Tick** | - | Step sequencer, Notes and Drums modes |
+| `APC40-CLOCK` | - | **Tick** | Step sequencer (step 6) |
+| `Akai APC40` | - | - | Never: only apc40sonar opens it |
+
+> **Pressing Stop changes the selected track's volume?** `APC40-OUT` is ticked under
+> **Inputs** and/or `APC40-IN` under **Outputs**. Untick both, click OK, then close and
+> reopen Cakewalk. Tested 2026-12-19: this fixed it. The likely reason is that
+> `APC40-OUT` carries Cakewalk's own light and fader messages, so as an input it plays
+> them back into the selected track.
+
+![Correct MIDI Devices ticks in Cakewalk](<../docs/Sonar Midi Devices Settings.png>)
 
 Cakewalk only lists a port under Control Surfaces after it has been enabled under
 Devices. If the ports are missing from the dropdowns, go back to step 1.
@@ -280,6 +303,7 @@ does is Cakewalk's *Meters* setting, and you can switch it without opening any d
 | loopMIDI lists the cables but `--list-ports` does not | Driver not registered yet | Reboot with loopMIDI set to autostart, then check again |
 | Lightshow runs but Cakewalk does nothing | Surface missing or ports swapped | Check that Mackie Control has Input `APC40-IN` and Output `APC40-OUT` |
 | Cakewalk responds but LEDs don't follow | `APC40-OUT` not enabled as a Cakewalk output | Enable it under MIDI Devices, then re-check the surface's Output port |
+| Pressing **Stop** changes the selected track's volume | `APC40-OUT` is ticked under MIDI **Inputs** and/or `APC40-IN` under **Outputs** | Untick both, then restart Cakewalk. See [Which MIDI devices to tick](#which-midi-devices-to-tick) |
 | A button toggles twice per press | APC40 also set up directly in Cakewalk | Remove any APC40 device/surface in Cakewalk. Only the Mackie Control surface on the loopMIDI cables should remain |
 | Grid meters stay dark with audio playing | Cakewalk's **Meters** is Off in this project | Press **Shift + Detail View** on the APC40. `--monitor` then shows `mcu: [208, ...]` lines |
 | Master fader moves nothing (but `--monitor` shows `mcu: [232, ...]` echoes) | *Master Fader* is on type *Master* (hardware outputs), Cakewalk's default | Apply your `APC40` preset, or set **Master Fader** to **Bus** + your Master bus ([step 4](#4-cakewalk-mackie-control-surface-settings-save-as-a-preset)) |
