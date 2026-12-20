@@ -217,3 +217,15 @@ def test_long_text_is_cut_so_the_hud_keeps_its_size():
 def test_bank_text_fits_the_longest_mode_and_estimated_range():
     snap = HudSnapshot(mode="sequencer", bank_offset=16, bank_exact=False)
     assert hv.build_view(snap).bank_text == "Sequencer | Trk ~17-24"
+
+
+def test_notes_mode_bank_label_shows_velocity_range_and_channel():
+    snapshot = HudSnapshot(mode="notes", notes_velocity=100, notes_range="0-39", notes_channel=10)
+    assert hv.bank_label(snapshot) == "Notes | Vel 100 | Ch 10 | 0-39"
+
+
+def test_drums_mode_bank_label_shows_velocity_channel_and_last_piece():
+    snapshot = HudSnapshot(mode="drums", notes_velocity=100, notes_channel=10)
+    assert hv.bank_label(snapshot) == "Drums | AD2 | Vel 100 | Ch 10"
+    hit = HudSnapshot(mode="drums", notes_velocity=100, notes_channel=10, drum_name="Snare")
+    assert hv.bank_label(hit) == "Drums | AD2 | Vel 100 | Ch 10 | Snare"

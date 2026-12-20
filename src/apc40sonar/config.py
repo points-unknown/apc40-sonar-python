@@ -51,6 +51,9 @@ Recognized keys (all optional; defaults match the documented topology):
     SEQ_EDITOR_PORT   editor UDP port (commands: +1)    default: 47041
     SEQ_DIR           saved pattern + .mid exports      default: patterns
     SEQ_DISPLAY_LEAD_MS  playhead drawn this far ahead  default: 40
+    NOTES_CHANNEL     Notes mode (Scene 4) MIDI channel 1-16  default: 10
+    NOTES_VELOCITY    Notes mode velocity 1-127 (fixed)       default: 100
+    NOTES_BASE        Notes mode: lowest pad's note 0-127     default: 0
     C4_OUT_PORT       C4 surface, app -> Cakewalk    default: C4-IN
     C4_IN_PORT        C4 surface, Cakewalk -> app    default: C4-OUT
     C4                plug-in control via the C4      default: on
@@ -113,6 +116,9 @@ DEFAULTS = {
     "SEQ_EDITOR_PORT": "47041",
     "SEQ_DIR": "patterns",
     "SEQ_DISPLAY_LEAD_MS": "40",
+    "NOTES_CHANNEL": "10",
+    "NOTES_VELOCITY": "100",
+    "NOTES_BASE": "0",
     "C4_OUT_PORT": "C4-IN",
     "C4_IN_PORT": "C4-OUT",
     "C4": "on",
@@ -173,6 +179,9 @@ class Config:
     seq_editor_port: int = 47041
     seq_dir: Path = Path("patterns")
     seq_display_lead_ms: int = 40
+    notes_channel: int = 10
+    notes_velocity: int = 100
+    notes_base: int = 0
     c4_out_port: str = "C4-IN"
     c4_in_port: str = "C4-OUT"
     c4: bool = True
@@ -388,6 +397,9 @@ def load_config(
         seq_editor_port=_as_int(values, "SEQ_EDITOR_PORT", 47041),
         seq_dir=_as_dir(values["SEQ_DIR"], resolved, cwd),
         seq_display_lead_ms=min(500, max(0, _as_int(values, "SEQ_DISPLAY_LEAD_MS", 40))),
+        notes_channel=min(16, max(1, _as_int(values, "NOTES_CHANNEL", 10))),
+        notes_velocity=min(127, max(1, _as_int(values, "NOTES_VELOCITY", 100))),
+        notes_base=min(127, max(0, _as_int(values, "NOTES_BASE", 0))),
         c4_out_port=values["C4_OUT_PORT"],
         c4_in_port=values["C4_IN_PORT"],
         c4=_as_bool(values, "C4", True),

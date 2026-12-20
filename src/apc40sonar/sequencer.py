@@ -183,6 +183,11 @@ class Sequencer:
     # Pattern editing (run loop thread)
     # ------------------------------------------------------------------
 
+    def send(self, message: Sequence[int]) -> None:
+        """Send a raw message on the note output (Notes mode plays through it)."""
+
+        self._send(message)
+
     def _edited(self) -> None:
         self.version += 1
 

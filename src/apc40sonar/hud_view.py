@@ -92,11 +92,16 @@ def mode_label(snapshot: HudSnapshot) -> tuple[str, str]:
     )
 
 
-MODE_NAMES = {"tracking": "Tracking", "sequencer": "Sequencer", "mixing": "Mixing"}
+MODE_NAMES = {"tracking": "Tracking", "sequencer": "Sequencer", "mixing": "Mixing", "notes": "Notes", "drums": "Drums"}
 
 
 def bank_label(snapshot: HudSnapshot, strips: int = 8) -> str:
     mode = MODE_NAMES.get(snapshot.mode, snapshot.mode)
+    if snapshot.mode == "drums":
+        text = f"{mode} | AD2 | Vel {snapshot.notes_velocity} | Ch {snapshot.notes_channel}"
+        return f"{text} | {snapshot.drum_name}" if snapshot.drum_name else text
+    if snapshot.mode == "notes":
+        return f"{mode} | Vel {snapshot.notes_velocity} | Ch {snapshot.notes_channel} | {snapshot.notes_range}"
     if snapshot.buses:
         return f"{mode} | Buses"
     offset = snapshot.bank_offset

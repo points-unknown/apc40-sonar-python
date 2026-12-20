@@ -253,6 +253,26 @@ def test_parse_step_forms():
 
 
 
+def test_notes_defaults(tmp_path, monkeypatch):
+    _clear_port_env(monkeypatch)
+    monkeypatch.delenv(config.ENV_VAR, raising=False)
+
+    cfg = config.load_config(env_path=tmp_path / "missing.env")
+    assert (cfg.notes_channel, cfg.notes_velocity, cfg.notes_base) == (10, 100, 0)
+
+
+def test_notes_settings_override_and_clamp(tmp_path, monkeypatch):
+    _clear_port_env(monkeypatch)
+    env_file = tmp_path / ".env"
+    env_file.write_text("NOTES_CHANNEL=2\nNOTES_VELOCITY=90\nNOTES_BASE=36\n", encoding="utf-8")
+    cfg = config.load_config(env_path=env_file)
+    assert (cfg.notes_channel, cfg.notes_velocity, cfg.notes_base) == (2, 90, 36)
+
+    env_file.write_text("NOTES_CHANNEL=17\nNOTES_VELOCITY=0\nNOTES_BASE=200\n", encoding="utf-8")
+    cfg = config.load_config(env_path=env_file)
+    assert (cfg.notes_channel, cfg.notes_velocity, cfg.notes_base) == (16, 1, 127)
+
+
 def test_sequencer_settings_defaults(tmp_path, monkeypatch):
     _clear_port_env(monkeypatch)
     monkeypatch.delenv(config.ENV_VAR, raising=False)

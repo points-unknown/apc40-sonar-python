@@ -206,10 +206,34 @@ PRESS_TOASTS = {
 }
 
 # Scene buttons select the mode.
-MODES = ("tracking", "sequencer", "mixing")
-MODE_SCENE = {"tracking": apc.NOTE_SCENE1, "sequencer": apc.NOTE_SCENE1 + 1, "mixing": apc.NOTE_SCENE1 + 2}
+MODES = ("tracking", "sequencer", "mixing", "notes", "drums")
+MODE_SCENE = {
+    "tracking": apc.NOTE_SCENE1,
+    "sequencer": apc.NOTE_SCENE1 + 1,
+    "mixing": apc.NOTE_SCENE1 + 2,
+    "notes": apc.NOTE_SCENE1 + 3,
+    "drums": apc.NOTE_SCENE1 + 4,
+}
 SCENE_MODE = {note: mode for mode, note in MODE_SCENE.items()}
-MODE_TOASTS = {"tracking": "Tracking mode", "sequencer": "Step sequencer mode", "mixing": "Mixing mode"}
+MODE_TOASTS = {
+    "tracking": "Tracking mode",
+    "sequencer": "Step sequencer mode",
+    "mixing": "Mixing mode",
+    "notes": "Notes mode",
+    "drums": "Drums mode",
+}
+
+# Notes mode (Scene 4): the pad grid plays plain MIDI notes. Pads are green
+# (the APC40 has no dim level) and red while held; Bank Up/Down page the notes.
+NOTES_IDLE_COLOR = apc.CLIP_GREEN
+NOTES_HELD_COLOR = apc.CLIP_RED
+NOTES_PAGE_MOVES = {apc.NOTE_UP: 1, apc.NOTE_DOWN: -1}
+# Drums mode (Scene 5) is the same live grid with the Addictive Drums 2 kit on
+# it, in the sequencer map's lane order from the bottom row up.
+DRUM_PADS = sq.DRUM_MAPS["Addictive Drums 2 (32)"]
+PLAY_MODES = ("notes", "drums")  # the grid plays notes
+# Modes that draw the grid themselves and need the sequencer's note output.
+GRID_MODES = ("sequencer",) + PLAY_MODES
 
 # Step sequencer: pad color per step level, and the Bank Select arrows, which
 # page steps (Left/Right) and lanes (Up/Down) instead of moving Cakewalk.
@@ -251,7 +275,7 @@ TRACKING_ONLY = frozenset({
 # What the Device Control knobs drive in each mode: "c4" = 8 parameters of
 # the selected track's plug-in, through Cakewalk's Mackie Control C4 surface.
 # A held pad in the Step Sequencer still takes them for velocity.
-DEVICE_KNOB_TARGET = {"tracking": "c4", "sequencer": "c4", "mixing": "c4"}
+DEVICE_KNOB_TARGET = {"tracking": "c4", "sequencer": "c4", "mixing": "c4", "notes": "c4", "drums": "c4"}
 
 # Cakewalk's own parameter offset: how far each C4 page button moves it.
 C4_OFFSET_STEP = {c4.BANK_LEFT: -8, c4.BANK_RIGHT: 8, c4.PARAM_LEFT: -1, c4.PARAM_RIGHT: 1}
@@ -324,6 +348,9 @@ class Engine:
         long_press_frames: int = 50,
         seq_clock_frames: int = 75,
         seq_display_lead_ms: int = 40,
+        notes_channel: int = 10,
+        notes_velocity: int = 100,
+        notes_base: int = 0,
         c4_send: Callable[[Sequence[int]], None] | None = None,
         c4_knob_step_limit: int = 3,
         c4_reset_on_select: bool = True,
@@ -472,6 +499,13 @@ class Engine:
         # turned it off), so its release no longer cycles the step.
         self._seq_held: dict[tuple[int, int], int | None] = {}
         self._seq_knob_abs: dict[int, int] = {}
+        # Notes mode: pads held right now -> the Note Off to send for each.
+        self.notes_channel = min(16, max(1, notes_channel))
+        self.notes_velocity = min(127, max(1, notes_velocity))
+        self.notes_base = min(127, max(0, notes_base))
+        self._notes_page = 0
+        self._notes_held: dict[tuple[int, int], tuple[int, int]] = {}
+        self._drum_name = ""  # Drums mode: the last piece hit, for the HUD
         self.seq_status = ""  # last editor-visible message (e.g. the exported file)
 
         # Mackie Control C4 (plug-in control on the Device knobs); None when
@@ -638,6 +672,12 @@ class Engine:
                     return
                 if note == apc.NOTE_CLIP_STOP:
                     return  # the playhead row is a display here
+            if self.mode in PLAY_MODES:
+                if note >= apc.NOTE_CLIP_ROW1:
+                    self._notes_pad(channel, note - apc.NOTE_CLIP_ROW1, pressed)
+                    return
+                if note == apc.NOTE_CLIP_STOP:
+                    return  # dark in this mode
             if note >= apc.NOTE_CLIP_ROW1:
                 if self.meters:
                     return  # the grid is a level-meter display
@@ -705,6 +745,16 @@ class Engine:
                 self._flash_global(note)
             return
 
+        if self.mode == "notes" and note in NOTES_PAGE_MOVES:
+            if pressed:
+                self._notes_page_move(NOTES_PAGE_MOVES[note])
+                self._flash_global(note)
+            return
+        if self.mode == "notes" and note in (apc.NOTE_LEFT, apc.NOTE_RIGHT):
+            return  # no horizontal paging in Notes mode
+        if self.mode == "drums" and note in SEQ_PAGE_MOVES:
+            return  # the whole kit is on one page
+
         # Shift layer: mapped combos replace the button's normal action;
         # unmapped ones fall through unchanged.
         if shifted:
@@ -760,7 +810,7 @@ class Engine:
         elif note in SCENE_MODE:
             self.set_mode(SCENE_MODE[note])
         elif note in apc.SCENE_NOTES:
-            self._render_mode_leds()  # Scenes 4-5: free
+            self._render_mode_leds()  # any scene button without a mode
         elif note == apc.NOTE_TAP_TEMPO:
             self._flash_global(apc.NOTE_TAP_TEMPO)
 
@@ -953,17 +1003,23 @@ class Engine:
     def set_mode(self, mode: str) -> None:
         """Select the operating mode (Scene 1 / 2 / 3)."""
 
-        if mode == "sequencer" and self.sequencer is None:
-            self.toast("Step sequencer: SEQ_OUT_PORT unavailable")
+        if mode in GRID_MODES and self.sequencer is None:
+            label = "Step sequencer" if mode == "sequencer" else mode.title()
+            self.toast(f"{label}: SEQ_OUT_PORT unavailable")
             self._render_mode_leds()
             return
         previous, self.mode = self.mode, mode
+        if previous == "sequencer" and mode != "sequencer":
+            self._seq_held.clear()
+        if previous in PLAY_MODES and mode != previous:
+            self._notes_release_all()
         self._render_mode_leds()
         self.toast(MODE_TOASTS[mode])
         if mode == "sequencer" and previous != "sequencer":
             self._render_seq(force=True)
-        elif previous == "sequencer" and mode != "sequencer":
-            self._seq_held.clear()
+        elif mode in PLAY_MODES and mode != previous:
+            self._render_notes(force=True)
+        elif mode not in GRID_MODES and previous in GRID_MODES:
             self._render_grid_meters()
         self._render_c4_rings(force=True)
 
@@ -1836,7 +1892,7 @@ class Engine:
     def _grid_meters(self) -> bool:
         """Meters own the clip grid (not while the sequencer does)."""
 
-        return self.meters and self.mode != "sequencer"
+        return self.meters and self.mode not in GRID_MODES
 
     def _render_grid_meters(self) -> None:
         """Redraw the whole grid and Clip Stop row as meters (or dark)."""
@@ -2099,6 +2155,89 @@ class Engine:
             self.apc.clip_stop(track, color if track == lit else apc.CLIP_OFF, force=force)
 
     # ------------------------------------------------------------------
+    # Notes mode grid (Scene 4)
+    # ------------------------------------------------------------------
+
+    def _notes_rows(self) -> int:
+        """Rows of 8 notes between the base note and 127."""
+
+        return -(-(128 - self.notes_base) // self.tracks)
+
+    def _notes_pages(self) -> int:
+        return -(-self._notes_rows() // self.rows)
+
+    def _notes_note(self, track: int, row: int) -> int | None:
+        """MIDI note under grid column *track* (0-7) / display row *row* (0 = top).
+
+        The bottom row of a page is its lowest; None past note 127. In Drums
+        mode it is the kit piece under the pad, None on the empty row.
+        """
+
+        if self.mode == "drums":
+            index = (self.rows - 1 - row) * self.tracks + track
+            return DRUM_PADS[index].note if index < len(DRUM_PADS) else None
+        line = self._notes_page * self.rows + (self.rows - 1 - row)
+        note = self.notes_base + line * self.tracks + track
+        return note if note <= 127 else None
+
+    def _notes_range(self) -> str:
+        """Lowest-highest note on the current grid page, "" outside Notes mode."""
+
+        if self.mode != "notes":
+            return ""
+        first = self._notes_note(0, self.rows - 1)
+        last = min(127, self.notes_base + (self._notes_page + 1) * self.rows * self.tracks - 1)
+        return f"{first}-{last}"
+
+    def _notes_pad(self, track: int, row: int, pressed: bool) -> None:
+        key = (track, row)
+        status = self.notes_channel - 1
+        if pressed:
+            note = self._notes_note(track, row)
+            if note is None or key in self._notes_held:
+                return
+            self._notes_held[key] = (0x80 | status, note)
+            self.sequencer.send((0x90 | status, note, self.notes_velocity))
+            if self.mode == "drums":
+                self._drum_name = next(lane.label for lane in DRUM_PADS if lane.note == note)
+        else:
+            held = self._notes_held.pop(key, None)
+            if held is None:
+                return
+            self.sequencer.send((held[0], held[1], 0))
+        self._render_notes_pad(track, row, force=True)
+
+    def _notes_release_all(self) -> None:
+        for off_status, note in self._notes_held.values():
+            self.sequencer.send((off_status, note, 0))
+        self._notes_held.clear()
+
+    def _notes_page_move(self, delta: int) -> None:
+        page = max(0, min(self._notes_pages() - 1, self._notes_page + delta))
+        if page == self._notes_page:
+            return
+        self._notes_release_all()
+        self._notes_page = page
+        self.toast(f"Notes {self._notes_range()}")
+        self._render_notes()
+
+    def _render_notes(self, *, force: bool = False) -> None:
+        self._notes_page = max(0, min(self._notes_pages() - 1, self._notes_page))
+        for track in range(self.tracks):
+            for row in range(self.rows):
+                self._render_notes_pad(track, row, force=force)
+            self.apc.clip_stop(track, apc.CLIP_OFF, force=True)
+
+    def _render_notes_pad(self, track: int, row: int, *, force: bool = False) -> None:
+        if self._notes_note(track, row) is None:
+            color = apc.CLIP_OFF
+        elif (track, row) in self._notes_held:
+            color = NOTES_HELD_COLOR
+        else:
+            color = NOTES_IDLE_COLOR
+        self.apc.clip_pad(track, row + 1, color, force=force)
+
+    # ------------------------------------------------------------------
     # Flashes
     # ------------------------------------------------------------------
 
@@ -2166,6 +2305,10 @@ class Engine:
             shift=self.shift,
             shift_state=self.shift_state,
             mode=self.mode,
+            notes_velocity=self.notes_velocity,
+            notes_channel=self.notes_channel,
+            notes_range=self._notes_range(),
+            drum_name=self._drum_name,
             buses=self._cw_buses,
             transport=transport,
             loop=self._loop_led != apc.LED_OFF,

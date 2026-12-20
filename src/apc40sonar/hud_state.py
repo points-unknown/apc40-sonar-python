@@ -38,7 +38,11 @@ class HudSnapshot:
     mixer: bool = True
     shift: bool = False
     shift_state: str = "off"  # "off" / "held" / "once" / "locked"
-    mode: str = "tracking"  # "tracking" / "sequencer" / "mixing"
+    mode: str = "tracking"  # "tracking" / "sequencer" / "mixing" / "notes" / "drums"
+    notes_velocity: int = 100  # Notes mode: the fixed velocity
+    notes_channel: int = 10
+    notes_range: str = ""  # Notes mode: lowest-highest note on the grid page, e.g. "0-39"
+    drum_name: str = ""  # Drums mode: the last kit piece hit
     buses: bool = False  # strips show buses instead of tracks
     transport: str = "stop"  # "stop" / "play" / "record"
     loop: bool = False

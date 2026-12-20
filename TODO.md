@@ -78,6 +78,17 @@ Loop 85, Select 86, Punch 87) behind the scenes and always returns to Normal nav
       `SHIFT` / `SHIFT 1x` / `SHIFT LOCK`; no LED on the APC40 (done)
 - [ ] Knobs/faders see only held or locked Shift for now (revisit later)
 
+### Drums mode (Scene 5)
+
+- [x] Grid plays the Addictive Drums 2 kit (the sequencer's 32-lane map, bottom row up), HUD
+  shows the last piece hit. Built and unit tested; awaiting the hardware test.
+
+### Notes mode (Scene 4)
+
+- [x] Grid plays plain MIDI notes (8 columns, 8 notes per row up, 5 rows visible), fixed
+  velocity 100, channel 10, Bank Up/Down page the range, HUD shows velocity and range.
+  Tested on the hardware: "tested. works."
+
 ### Step sequencer grid mode (Scene 2)
 
 The clip grid becomes a pattern editor that plays drum/note lanes in sync with Cakewalk.

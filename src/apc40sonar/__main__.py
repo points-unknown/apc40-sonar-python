@@ -117,7 +117,7 @@ def _report_config(cfg: config_module.Config, ports: midi_io.MidiPorts, stream: 
     ]
     # Step sequencer cables: optional, reported without failing the check.
     optional = [
-        ("seq_out (app->CW)    ", cfg.seq_out_port, ports.outputs, "Scene 2 sequencer off"),
+        ("seq_out (app->CW)    ", cfg.seq_out_port, ports.outputs, "Scenes 2, 4, 5 (sequencer, notes, drums) off"),
         ("clock   (CW->app)    ", cfg.clock_in_port, ports.inputs, "the sequencer will not play"),
     ]
 
@@ -569,6 +569,9 @@ def _run(args: argparse.Namespace) -> int:
         long_press_frames=round(cfg.long_press_ms / 1000 / POLL_SECONDS),
         seq_clock_frames=round(1.5 / POLL_SECONDS),
         seq_display_lead_ms=_load_settings(cfg).get("display_lead_ms", cfg.seq_display_lead_ms),
+        notes_channel=cfg.notes_channel,
+        notes_velocity=cfg.notes_velocity,
+        notes_base=cfg.notes_base,
         c4_send=c4_send if c4_out is not None else None,
         c4_knob_step_limit=cfg.c4_knob_step_limit,
         c4_reset_on_select=cfg.c4_reset_on_select,

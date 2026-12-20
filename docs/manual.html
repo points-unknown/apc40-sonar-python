@@ -101,7 +101,7 @@
     <span class="sub">Interactive manual for the Akai APC40 &rarr; Cakewalk controller</span>
     <span class="badge">User manual</span>
   </header>
-  <p class="lede">Pick a mode, then click any part of the APC40 to read what it does in that mode. Shift combinations show in amber. The table below lists every control.</p>
+  <p class="lede">Pick a mode, then click any part of the APC40 to read what it does in that mode. Shift combinations show in amber. The table below lists every control. Something odd in Cakewalk? Check <a href="#midi-devices" style="color:var(--accent)">which MIDI devices to tick</a>.</p>
 
   <div class="modes" role="group" aria-label="Mode">
     <button class="modebtn" data-mode="tracking" aria-pressed="true">
@@ -118,6 +118,16 @@
       <div class="k">Scene 3</div>
       <div class="n"><span class="dot"></span>Mixing</div>
       <div class="d">Utility row picks the plug-in and its parameters.</div>
+    </button>
+    <button class="modebtn" data-mode="notes" aria-pressed="false">
+      <div class="k">Scene 4</div>
+      <div class="n"><span class="dot"></span>Notes</div>
+      <div class="d">The clip grid plays MIDI notes, for drums.</div>
+    </button>
+    <button class="modebtn" data-mode="drums" aria-pressed="false">
+      <div class="k">Scene 5</div>
+      <div class="n"><span class="dot"></span>Drums</div>
+      <div class="d">The clip grid is the Addictive Drums 2 kit.</div>
     </button>
   </div>
 
@@ -161,6 +171,26 @@
     </table>
   </section>
 
+  <section class="cheat" id="midi-devices">
+    <h2>Cakewalk MIDI devices: which boxes to tick</h2>
+    <p><strong>Pressing Stop changes the selected track's volume?</strong> In Cakewalk, open
+      Edit &gt; Preferences &gt; MIDI &gt; Devices. Untick <strong>APC40-OUT under Inputs</strong> and
+      <strong>APC40-IN under Outputs</strong>, click OK, then close and reopen Cakewalk.</p>
+    <p>Each cable goes one way, so it is ticked on one side only:</p>
+    <table>
+      <thead><tr><th class="c">Device</th><th>Inputs</th><th>Outputs</th><th>Needed for</th></tr></thead>
+      <tbody>
+        <tr><td class="c">APC40-IN</td><td><strong>Tick</strong></td><td>&ndash;</td><td>Everything</td></tr>
+        <tr><td class="c">APC40-OUT</td><td>&ndash;</td><td><strong>Tick</strong></td><td>Everything</td></tr>
+        <tr><td class="c">C4-IN</td><td><strong>Tick</strong></td><td>&ndash;</td><td>Plug-in knobs</td></tr>
+        <tr><td class="c">C4-OUT</td><td>&ndash;</td><td><strong>Tick</strong></td><td>Plug-in knobs</td></tr>
+        <tr><td class="c">APC40-SEQ</td><td><strong>Tick</strong></td><td>&ndash;</td><td>Step Sequencer, Notes and Drums modes</td></tr>
+        <tr><td class="c">APC40-CLOCK</td><td>&ndash;</td><td><strong>Tick</strong></td><td>Step Sequencer</td></tr>
+        <tr><td class="c">Akai APC40</td><td>&ndash;</td><td>&ndash;</td><td>Never tick: only apc40sonar opens it</td></tr>
+      </tbody>
+    </table>
+  </section>
+
   <footer>
     Static page (no server needed). Source of truth: <code>devdocs/quick-reference.md</code> and <code>src/apc40sonar/engine.py</code>.
   </footer>
@@ -169,7 +199,7 @@
 <script>
 "use strict";
 const SVGNS = "http://www.w3.org/2000/svg";
-const MODE_NAME = { tracking: "Tracking", sequencer: "Step Sequencer", mixing: "Mixing" };
+const MODE_NAME = { tracking: "Tracking", sequencer: "Step Sequencer", mixing: "Mixing", notes: "Notes", drums: "Drums" };
 
 /* On-control label text. Keyed by control id, then a "slot" when one control
    has several printed labels (e.g. the 8 scene buttons, both Nudge keys).
@@ -220,7 +250,8 @@ const LABELS = {
   scene1:    { "-": { print: "SCENE 1", fn: ["1 TRACKING", "NEXT PG", "NEXT PAGE"] } },
   scene2:    { "-": { print: "SCENE 2", fn: ["2 SEQUENCER", "NEXT PG", "NEXT PAGE"] } },
   scene3:    { "-": { print: "SCENE 3", fn: ["3 MIXING", "NEXT PG", "NEXT PAGE"] } },
-  scene45:   { s4: { print: "SCENE 4", fn: ["FREE", "NEXT PG", "NEXT PAGE"] }, s5: { print: "SCENE 5", fn: ["FREE", "NEXT PG", "NEXT PAGE"] } },
+  scene4:    { "-": { print: "SCENE 4", fn: ["4 NOTES", "NEXT PG", "NEXT PAGE"] } },
+  scene5:    { s5: { print: "SCENE 5", fn: ["5 DRUMS", "NEXT PG", "NEXT PAGE"] } },
   stopall:   { "-": { print: "STOP ALL CLIPS", fn: "UNDO / REDO" } },
 };
 const SLOT_KEYS = ["up", "down", "left", "right", "label", "minus", "plus", "s4", "s5", "-"];
@@ -231,12 +262,16 @@ const controls = [
     modes: {
       tracking: { what: "Meters. Each column is a level meter for its track: rows 5-3 green, row 2 yellow, row 1 red. Pressing a pad does nothing.", led: "Meter columns (rows 5-3 green, 2 yellow, 1 red)." },
       sequencer: { what: "The grid is the drum pattern. Tap = cycle step: off -> green (normal, 100) -> amber (accent, 127) -> red (soft, 60) -> off. Hold a lit step 1 s = turn it off. Hold a pad + turn any Device Control knob = set its velocity (1-127).", led: "On pad = a step is on; colour shows its level." },
-      mixing: { what: "Meters, as in Tracking. Pressing a pad does nothing.", led: "Meter columns." } } },
+      mixing: { what: "Meters, as in Tracking. Pressing a pad does nothing.", led: "Meter columns." },
+      notes: { what: "Plays MIDI notes. Bottom-left pad = the lowest note (0, or NOTES_BASE); notes rise left to right and 8 per row up. Press = Note On, release = Note Off, always velocity 100 (the pads are not pressure sensitive). Channel 10 unless NOTES_CHANNEL says otherwise.", led: "Green = ready, red = held. Dark = past note 127." },
+      drums: { what: "Plays Addictive Drums 2. Bottom row: Kick, Snare, Rimshot, Side stick, HH closed tip and shaft, HH open A and C. Row 2: HH pedal, Toms 1-4, Ride tip and bell, Cymbal 1. Rows 3-4: the other articulations. The top row is empty. The HUD names the last piece hit.", led: "Green = ready, red = held, top row dark." } } },
   { id: "clipstop", label: "Clip Stop (row)", group: "Clip grid",
     modes: {
       tracking: { what: "Short press = clear this track's clip light. Long press (1 s) = reset this track's Track Control knob to its default (re-centre pan, or reset that send's level).", led: "Meters mode: lit = this strip clipped (until you press it)." },
       sequencer: { what: "Display only: shows the step playing now (dark while stopped or when the playing step is on another page). Pressing does nothing.", led: "Green on the current step." },
-      mixing: { what: "Short press = clear the clip light. Long press (1 s) = reset this track's Track Control knob. On Buses the strips are your buses; strip 1 is usually the Master bus.", led: "Meters mode: lit = this strip clipped." } } },
+      mixing: { what: "Short press = clear the clip light. Long press (1 s) = reset this track's Track Control knob. On Buses the strips are your buses; strip 1 is usually the Master bus.", led: "Meters mode: lit = this strip clipped." },
+      notes: { what: "Does nothing in Notes mode.", led: "Dark." },
+      drums: { what: "Does nothing in Drums mode.", led: "Dark." } } },
   { id: "stopall", label: "Stop All Clips", group: "Scene column",
     modes: {
       tracking: { what: "Undo (every mode). No light; the HUD toasts Undo.", shift: "Shift = Redo." },
@@ -248,7 +283,10 @@ const controls = [
     what: "Select Step Sequencer mode. Needs the two sequencer cables; without them it stays in the current mode and the HUD says so.", led: "Lit while Step Sequencer is active." },
   { id: "scene3", label: "Scene 3", group: "Scene column", toggle: "mixing",
     what: "Select Mixing mode.", led: "Lit while Mixing is active." },
-  { id: "scene45", label: "Scene 4 / 5", group: "Scene column", what: "Free (unused).", led: "Off." },
+  { id: "scene4", label: "Scene 4", group: "Scene column", toggle: "notes",
+    what: "Select Notes mode: the grid plays MIDI notes. Needs the sequencer's note cable (APC40-SEQ); without it it stays in the current mode and the HUD says so.", led: "Lit while Notes is active." },
+  { id: "scene5", label: "Scene 5", group: "Scene column", toggle: "drums",
+    what: "Select Drums mode: the grid plays Addictive Drums 2. Needs the sequencer's note cable (APC40-SEQ).", led: "Lit while Drums is active." },
 
   { id: "faders", label: "Channel faders (x8)", group: "Track strips",
     what: "Track (or bus) volume. Faders are not motorized, so Cakewalk never moves them." },
@@ -313,12 +351,16 @@ const controls = [
     modes: {
       tracking: { what: "Move the 8-track window by 8 tracks (1-8 -> 9-16 ...).", shift: "Shift = move by 1 track.", led: "Flashes on press." },
       sequencer: { what: "Previous / next page of steps (1-8, 9-16, ...). The Clip Stop row briefly shows the page number.", led: "LED n = page n for 0.6 s." },
-      mixing: { what: "Move the 8-track window by 8 tracks.", shift: "Shift = move by 1 track.", led: "Flashes on press." } } },
+      mixing: { what: "Move the 8-track window by 8 tracks.", shift: "Shift = move by 1 track.", led: "Flashes on press." },
+      notes: { what: "Does nothing in Notes mode.", led: "Dark." },
+      drums: { what: "Does nothing in Drums mode.", led: "Dark." } } },
   { id: "bankUD", label: "Bank Select Up / Down", group: "Transport",
     modes: {
       tracking: { what: "Cakewalk arrow key Up / Down.", led: "Flashes on press." },
       sequencer: { what: "Previous / next page of lanes (lanes 1-5, 6-10).", led: "Clip Stop row blinks the page number." },
-      mixing: { what: "Cakewalk arrow key Up / Down.", led: "Flashes on press." } } },
+      mixing: { what: "Cakewalk arrow key Up / Down.", led: "Flashes on press." },
+      notes: { what: "Up = the next 5 rows of higher notes, Down = lower. The HUD and a toast show the note range. Held notes are released when you page.", led: "Flashes on press." },
+      drums: { what: "Does nothing in Drums mode.", led: "Dark." } } },
   { id: "nudge", label: "Nudge - / +", group: "Transport",
     what: "Move the playhead back / forward 1 measure per press (NUDGE_STEP). Hold to keep moving (repeats after 0.4 s).",
     shift: "Shift = selection start / end = the playhead.", led: "No LED." },
@@ -385,7 +427,7 @@ function lab(id, slot, x, y, opts = {}) {
 }
 function fnAt(def) {
   if (Array.isArray(def.fn)) {
-    const idx = ["tracking", "sequencer", "mixing"].indexOf(state.mode);
+    const idx = ["tracking", "sequencer", "mixing", "notes", "drums"].indexOf(state.mode);
     return def.fn[idx] || def.fn[0];
   }
   return def.fn;
@@ -465,15 +507,11 @@ const GRID_COLOR = { o: ORANGE, g: GREEN, r: RED };
     lab(g.dataset.id, slot, SX + SW / 2, y + SH / 2 + 3, { parent: g, size: size || 7.5, fill: "#20222a" });
     if (mode) el("circle", { class: "modeled", "data-mode": mode, cx: SX + SW - 10, cy: y + SH / 2, r: 3.5, fill: "#343a48" }, g);
   };
-  ["tracking", "sequencer", "mixing"].forEach((mode, k) => {
-    const g = ctl(["scene1", "scene2", "scene3"][k], root);
+  ["tracking", "sequencer", "mixing", "notes", "drums"].forEach((mode, k) => {
+    const g = ctl(["scene1", "scene2", "scene3", "scene4", "scene5"][k], root);
     g.addEventListener("click", ev => { ev.stopPropagation(); setMode(mode); });
-    draw(g, k + 1, mode, "-", 7.5);
+    draw(g, k + 1, mode, k === 4 ? "s5" : "-", 7.5);
   });
-  const g45 = ctl("scene45", root);
-  draw(g45, 4, null, "s4", 7.5);
-  draw(g45, 5, null, "s5", 7.5);
-
   const gapY = sceneAt(5) + SH + SG;
   const g = ctl("stopall", root);
   pad(g, SX, gapY, SW, 32, "#201722", 4);

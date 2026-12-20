@@ -41,11 +41,13 @@ Undo** (Shift = Redo). What changes:
 |---|---|---|
 | **Tracking** (Scene 1, the startup mode) | Recording and editing | Utility buttons 59-61 = **insert marker, previous / next marker**, selection start / end; Clip/Track (58) = next plug-in, as in Mixing. The grid shows level meters |
 | **Step Sequencer** (Scene 2) | Programming a drum pattern | The **grid is the pattern** and the Clip Stop row is the playhead; Bank Select arrows page steps and lanes; holding a pad lets the Device knobs set its velocity; an editor window opens. 58-61 do nothing. Needs its two cables (see Step sequencer) |
+| **Notes** (Scene 4) | Playing drums or notes live | The **grid plays MIDI notes** (see Notes mode below). Utility 58-61 do nothing; the Clip Stop row is dark. Needs the sequencer's note cable |
+| **Drums** (Scene 5) | Finger-drumming Addictive Drums 2 | The **grid is the drum kit** (see Drums mode below). Utility 58-61 do nothing; the Clip Stop row is dark. Needs the sequencer's note cable |
 | **Mixing** (Scene 3) | Working on effects | Utility buttons 58-61 = **plug-in control**: next / previous plug-in, plug-in on/off, next / previous 8 parameters. Needs the C4 surface (see Device Control knobs). The grid shows level meters |
 
 The HUD shows the mode (`Tracking | Trk 1-8`), and each switch toasts `Tracking mode`,
-`Step sequencer mode` or `Mixing mode`. If the sequencer's cables are missing, Scene 2
-stays in the current mode and the HUD says so.
+`Step sequencer mode`, `Mixing mode`, `Notes mode` or `Drums mode`. If the sequencer's cables are missing, Scene 2
+stays in the current mode and the HUD says so; Scenes 4 and 5 need only the note cable (`APC40-SEQ`).
 
 ## Track strips (x8, one per Cakewalk track in the current bank)
 
@@ -70,6 +72,34 @@ opposite of Ableton, where lit means active.
 | **Stop All Clips** | **Undo** (every mode). **Shift + Stop All Clips = Redo**. HUD toasts `Undo` / `Redo` (the button has no light) | Same | - |
 
 Meter scale (row: lit at): 1: 0 dB, 2: -6 dB, 3: -10 dB, 4: -20 dB, 5: -40 dB.
+
+## Notes mode (Scene 4)
+
+The clip grid plays plain MIDI notes, for finger-drumming or any instrument. It sends on the
+same `APC40-SEQ` cable as the step sequencer, so record it on a Cakewalk MIDI track the same way.
+
+- **Layout:** the bottom-left pad is the lowest note (0, or `NOTES_BASE`); notes rise left to
+  right and each row up adds 8. The grid shows 5 rows (40 notes).
+- **Paging:** Bank Select **Up/Down** move to higher / lower notes, 5 rows at a time. A toast and
+  the HUD show the range (`Notes | Vel 100 | Ch 10 | 0-39`). Pads past note 127 stay dark.
+- **Velocity:** always `NOTES_VELOCITY` (default 100). The pads are not pressure sensitive.
+- **Colors:** green = ready, red = held. Press sends Note On, release sends Note Off.
+- **Settings:** `NOTES_CHANNEL` (default 10, drums), `NOTES_VELOCITY` (default 100) and
+  `NOTES_BASE` (default 0; set 36 to start at the GM kick) in `.env`.
+
+## Drums mode (Scene 5)
+
+The grid plays the Addictive Drums 2 kit: each pad is one piece, on the same `APC40-SEQ` cable,
+channel `NOTES_CHANNEL` (10) and velocity `NOTES_VELOCITY` (100) as Notes mode. The HUD shows the
+last piece hit. All 32 pieces are on screen; the top row is dark and the Bank Select arrows do
+nothing.
+
+| Row | Pads, left to right |
+|---|---|
+| 4 | HH pedal open, Ride shaft, Ride choke, Cymbal 1 choke, Cymbal 2, Cymbal 3, Ride 2 tip, Cymbal 4 |
+| 3 | Snare shallow, Snare rim click, Snare sticks, HH closed 2 tip, HH closed bell, HH open B, HH open D, HH open bell |
+| 2 | HH pedal, Tom 1, Tom 2, Tom 3, Tom 4, Ride tip, Ride bell, Cymbal 1 |
+| bottom | Kick, Snare, Snare rimshot, Snare side stick, HH closed tip, HH closed shaft, HH open A, HH open C |
 
 ## Step sequencer (Scene 2)
 
